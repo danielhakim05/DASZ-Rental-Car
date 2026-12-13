@@ -28,17 +28,17 @@ Group Member:
 ====================================================================================
 
 Important Component
-• Appropriate comments (each statement that needs explanations)  
-• Appropriate indentations 
-• Appropriate Variables declarations  
-• Input/Output (cin, cout) 
-• Calculation 
-• I/O Manipulators (setw() or setfill() or setprecision() or etc) 
-• Built-in functions (e.g. pow(x,y), sqrt(x))  
-• User-defined Functions (call by value and call by reference)  
-• Control Structure (If-else)  
-• Loops (e.g. for /while/do..while loop)  
-• Array 
+â€¢ Appropriate comments (each statement that needs explanations)  
+â€¢ Appropriate indentations 
+â€¢ Appropriate Variables declarations  
+â€¢ Input/Output (cin, cout) 
+â€¢ Calculation 
+â€¢ I/O Manipulators (setw() or setfill() or setprecision() or etc) 
+â€¢ Built-in functions (e.g. pow(x,y), sqrt(x))  
+â€¢ User-defined Functions (call by value and call by reference)  
+â€¢ Control Structure (If-else)  
+â€¢ Loops (e.g. for /while/do..while loop)  
+â€¢ Array 
 
 */
 
@@ -100,7 +100,6 @@ struct IC {
 	bool valid;
 };
 
-
 // User information
 struct User {
 	string fullName;
@@ -123,6 +122,7 @@ struct stateCode {
 
 void displayMainTitle ();
 void displayRule();
+void displayVehicleCategory ();
 
 void clear ();
 void pause ();
@@ -135,6 +135,8 @@ bool isLeapYear (int year);
 IC extractICNumber (string ic);
 bool isConfirmed (string confirmation, bool wantAnswer = false);
 bool confirmation(string category, string input);
+int stringToInt (string input);
+double stringToDouble (string input);
 
 // ============================================================
 //               ARRAY OF STRUCTURE DECLARATION
@@ -147,10 +149,10 @@ Car cars[35] = {
 	{2, "Proton Saga", "Sedan", "Automatic", 5, 3, "Petrol", 160.00, 20.00},					// 3
 	{3, "Proton Saga 1.3 Standard MT", "Sedan", "Manual", 5, 4, "Petrol", 150.00, 18.75},		// 31 1
 	{4, "Perodua Myvi", "Hatchback", "Automatic", 5, 2, "Petrol", 180.00, 22.50},				// 4
-	{5, "Proton Persona", "Sedan", "Automatic", 5, 3, "Petrol", 180.00, 22.50},				// 5
-	{6, "Proton Iriz", "Hatchback", "Automatic", 5, 2, "Petrol", 90.00, 11.25},				// 6
+	{5, "Proton Persona", "Sedan", "Automatic", 5, 3, "Petrol", 180.00, 22.50},					// 5
+	{6, "Proton Iriz", "Hatchback", "Automatic", 5, 2, "Petrol", 90.00, 11.25},					// 6
 	{7, "Toyota Vios", "Sedan", "Automatic", 5, 3, "Petrol", 350.00, 43.75},					// 7
-	{8, "Honda City", "Sedan", "Automatic", 5, 3, "Petrol", 350.00, 43.75},					// 8
+	{8, "Honda City", "Sedan", "Automatic", 5, 3, "Petrol", 350.00, 43.75},						// 8
 	{9, "Honda Civic", "Sedan", "Automatic", 5, 3, "Petrol", 450.00, 56.25},					// 9
 	{10, "Proton S70", "Sedan", "Automatic", 5, 4, "Petrol", 450.00, 56.25},					// 10
 	{11, "Toyota Camry", "Sedan", "Automatic", 5, 3, "Petrol", 600.00, 75.00},					// 11
@@ -175,7 +177,7 @@ Car cars[35] = {
 	{30, "Toyota Alphard", "Premium MPV", "Automatic", 7, 4, "Petrol", 1000.00, 125.00},		// 29
 	{31, "Toyota Vellfire", "Premium MPV", "Automatic", 7, 4, "Petrol", 1000.00, 125.00},		// 30
 	{32, "Kia Pregio", "Van", "Manual", 12, 2, "Diesel", 250.00, 31.25},						// 33 3
-	{33, "Toyota Hiace", "Van", "Manual", 10, 3, "Diesel", 450.00, 47.50},						// 34 4
+	{33, "Toyota Hiace", "Van", "Manual", 10, 3, "Diesel", 450.00, 56.25},						// 34 4
 	{34, "Nissan Urvan", "Van", "Manual", 14, 2, "Diesel", 550.00, 68.75}						// 35 5
 };
 
@@ -364,6 +366,9 @@ int main () {
 	int count = 0;
 	bool invalidInput = false;
 	string option;
+	string input;
+	
+	int 
 	
 	// Declare a User structure variable to store user information
 	User user;
@@ -500,7 +505,7 @@ int main () {
 	} while (!confirm);
 	
 	// Initialise the confirmation flag to false
-	confirm = " ";
+	confirm = "";
 	
 	// =====================================================================
 	//                               IC NUMBER                             
@@ -601,7 +606,7 @@ int main () {
 	}
 	
 	// Initialise the confirmation flag to false
-	confirm = " ";
+	confirm = "";
 	
 	// =====================================================================
 	//                              PHONE NUMBER                            
@@ -661,7 +666,7 @@ int main () {
 	} while (!confirm);
 	
 	// Initialise the confirmation flag to false
-	confirm = " ";
+	confirm = "";
 	
 	// =====================================================================
 	//                             LICENSE CLASS                           
@@ -716,10 +721,14 @@ int main () {
 		} while ((option != "1") && (option != "2"));
 		
 		// Assign the corresponding driving licence class based on the selected option
-		if (option == "1")
-			user.licenseClass = "D";
-		else
-			user.licenseClass = "DA";
+		switch (option) {
+			case "1":
+				user.licenseClass = "D";
+				break;
+			case "2":
+				user.licenseClass = "DA";
+				break;
+		}
 		
 		// Ask the user to confirm the selected driving licence class
 		confirm = confirmation("license class", user.licenseClass);
@@ -729,6 +738,41 @@ int main () {
 		count = 0;
 		
 	} while (!confirm);
+	
+	confirm = "";
+	
+	
+	// =====================================================================
+	//                            VEHICLE CATEGORY                          
+	// =====================================================================
+	
+	clear();
+	displayMainTitle();
+	displayVehicleCategory();
+	cout << "\n\n--------------------------------------------------------------------------------\n\n";
+	do {
+		if (count > 0) {
+			clearPreviousLine();
+		} 
+		if (count == 1) {
+			cout << RED "Invalid input, please insert the correct format: "
+					BOLD "0 - 7 only\n" RESET;
+		}
+		cout << "Select vehicle category (0-7): ";
+		getline(cin, option);
+		
+		count++;
+	} while ((option < "0") || (option > "7"));
+	
+	clear();
+	displayMainTitle();
+	
+	switch (option) {
+		case "1":
+			
+	}
+	
+	pause();
 	
 	/*
 	cout << fixed << setprecision(2);
@@ -813,6 +857,40 @@ void displayRule () {
 	cout << "   - Any applicable charges will be communicated to the customer." << endl;
 	
 	cout << BOLD "\nBy proceeding with a booking, customers acknowledge that they have read and agreed to the rental rules and regulations." RESET << endl;
+}
+
+void displayVehicleCategory () {
+	cout << BOLD "\n\t\t                               " UNDERLINE "Vehicle Category" RESET << endl;
+	cout << "Please select your preferred vehicle category." << endl;
+	cout << "\n[1] HATCHBACK";
+	cout << "\n    Compact and economical vehicles, ideal for city driving,";
+	cout << "\n    small families and easy parking." << endl;
+	
+	cout << "\n[2] SEDAN";
+	cout << "\n    Comfortable vehicles with separate boot space, suitable";
+	cout << "\n    for daily commuting and longer journeys." << endl;
+	
+	cout << "\n[3] SUV";
+	cout << "\n    Spacious vehicles with higher driving positions, suitable";
+	cout << "\n    for families and road trips." << endl;
+	
+	cout << "\n[4] MPV";
+	cout << "\n    Multi-purpose vehicles offering additional seating and";
+	cout << "\n    flexible cabin space for larger families." << endl;
+	
+	cout << "\n[5] PREMIUM MPV";
+	cout << "\n    Luxury vehicles featuring enhanced comfort and spacious";
+	cout << "\n    interiors, ideal for executive and family travel." << endl;
+	
+	cout << "\n[6] PICKUP / 4WD";
+	cout << "\n    Practical vehicles designed for transporting goods,";
+	cout << "\n    outdoor activities and challenging terrain." << endl;
+	
+	cout << "\n[7] VAN";
+	cout << "\n    High-capacity vehicles designed for group transportation";
+	cout << "\n    and larger luggage requirements." << endl;
+	
+	cout << "\n[0] View All Categories" << endl;
 }
 
 // ============================================================
@@ -1003,7 +1081,7 @@ IC extractICNumber (string ic) {
 		return data;
 	}
 	
-	// Validate that all characters in the IC number are numeric digits (0–9)
+	// Validate that all characters in the IC number are numeric digits (0â€“9)
 	for (int i = 0; i < ic.length(); i++) {
 		
 		// Reject the IC number if any character is not a digit
@@ -1098,9 +1176,7 @@ IC extractICNumber (string ic) {
 		{"Negeri Sembilan", {"05", "31", "59"}},
 		{"Pahang", {"06", "32", "33"}},
 		{"Pulau Pinang", {"07", "34", "35"}},
-		{"Pahang", {"06", "32", "33"}},
-		{"Pulau Pinang", {"07", "34", "35"}},
-		{"Perak", {"08", "36", "37" "38", "39"}},
+		{"Perak", {"08", "36", "37", "38", "39"}},
 		{"Perlis", {"09", "40"}},
 		{"Selangor", {"10", "41", "42", "43", "44"}},
 		{"Terengganu", {"11", "45", "46"}},
@@ -1261,4 +1337,81 @@ bool confirmation(string category, string input) {
 	
 	// Return the confirmation result (true for Yes, false for No)
 	return isConfirmed(confirm, true);
+}
+
+// Function to convert a string into an integer value
+int stringToInt (string input) {
+	
+	// Get the total number of characters in the input string
+	int length = input.length();
+	
+	// Initialise the variable to store the converted integer value
+	int result = 0;
+	
+	// Convert each character into its corresponding integer value
+	for (int i = 0; i < length; i++) {
+		
+		// Convert the digit character into an integer and multiply it by its positional value
+		result += (input[i] - 48) * (pow(10, length - i - 1));
+	}
+	
+	// Return the converted integer value
+	return result;
+}
+
+// Function to convert a string into a double value
+double stringToDouble (string input) {
+	
+	// Get the total number of characters in the input string
+	int length = input.length();
+	
+	// Initialise the variable to store the converted double value
+	double result = 0;
+	
+	// Declare a variable to store the position of the decimal point
+	int pointId;
+	
+	// Initialise the decimal position counter
+	int count = 1;
+	
+	// Initialise the flag to indicate whether a decimal point is found
+	bool found = false;
+	
+	// Search for the decimal point in the input string
+	for (int i = 0; i < length; i++) {
+		if (input[i] == '.') {
+			
+			// Store the position of the decimal point
+			pointId = i;
+			
+			// Set the flag to indicate that the decimal point is found
+			found = true;
+			break;
+		}
+	}
+	
+	// If no decimal point is found, treat the entire string as an integer
+	if (!found) {
+		pointId = length;
+	}
+	
+	// Convert the integer part of the string into a numerical value
+	for (int i = 0; i < pointId; i++) {
+		
+		// Convert each digit and multiply it by its positional value
+		result += (input[i] - 48) * (pow(10, pointId - i - 1));
+	}
+	
+	// Convert the decimal part of the string into a numerical value
+	for (int i = pointId + 1; i < length; i++) {
+		
+		// Convert each digit and multiply it by its corresponding decimal place value
+		result += (input[i] - 48) * (1/(pow(10, count)));
+		
+		// Move to the next decimal place
+		count++;
+	}
+	
+	// Return the converted double value
+	return result;
 }
