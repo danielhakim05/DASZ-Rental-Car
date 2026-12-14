@@ -140,6 +140,9 @@ bool isConfirmed (string confirmation, bool wantAnswer = false);
 bool confirmation(string category, string input);
 int stringToInt (string input);
 double stringToDouble (string input);
+void findMinMax (string category, string licenseClass, int &minSeat, int &maxSeat,
+				 double &minHourlyRate, double &maxHourlyRate,
+				 double &minDailyRate, double &maxDailyRate);
 
 // ============================================================
 //               ARRAY OF STRUCTURE DECLARATION
@@ -368,8 +371,10 @@ int main () {
 	bool confirm;
 	int count = 0;
 	bool invalidInput = false;
+	int rentalType;
 	string option;
 	string input;
+	string category;
 	
 	int minSeat = 0, maxSeat = 0;
 	double minHourlyRate = 0, maxHourlyRate = 0,
@@ -778,47 +783,200 @@ int main () {
 	
 	switch (stringToInt(option)) {
 		case 1:
-			for (int i = 0; i < 35; i++) {
-				if (cars[i].category == "Hatchback") {
-					if ((minSeat > cars[i].passenger) || (minSeat == 0)) {
-						minSeat = cars[i].passenger;
-					}
-					
-					if (maxSeat < cars[i].passenger) {
-						maxSeat = cars[i].passenger;
-					}
-					
-					if ((minHourlyRate > cars[i].hourlyRate) || (minHourlyRate == 0)) {
-						minHourlyRate = cars[i].hourlyRate;
-						minDailyRate = cars[i].dailyRate;
-					}
-					
-					if (maxHourlyRate < cars[i].hourlyRate) {
-						maxHourlyRate = cars[i].hourlyRate;
-						maxDailyRate = cars[i].dailyRate;
-					}
-				}
-			}
+			category = "Hatchback";
+			break;
+		case 2:
+			category = "Sedan";
+			break;
+		case 3:
+			category = "SUV";
+			break;
+		case 4:
+			category = "MPV";
+			break;
+		case 5:
+			category = "Premium MPV";
+			break;
+		case 6:
+			category = "Pickup / 4WD";
+			break;
+		case 7:
+			category = "Van";
+			break;
+		default:
+			category = "All";
 			break;
 	}
 	
-	cout << BOLD UNDERLINE BLUE "\nVehicle Requirements\n" RESET;
+	findMinMax(category, user.licenseClass, minSeat, maxSeat, minHourlyRate, maxHourlyRate, minDailyRate, maxDailyRate);
+	
+	cout << endl << BLUE BOLD UNDERLINE "Vehicle Requirements - "<< category << "\n" RESET;
 	cout << "\nPlease specify your preferred vehicle requirements.\n";
 	cout << "\n1. PASSENGER CAPACITY" << endl;
 	cout << "--------------------------------------------------------------------------------\n";
 	if (minSeat == maxSeat) {
-		cout << "   Capacity		 : " << minSeat << " passengers\n";
+		cout << "   Capacity		 : " << right << setw(2) << minSeat << " passengers\n";
 	} else {
-		cout << "   Minimum Capacity : " << minSeat << " passengers\n";
-		cout << "   Maximum Capacity : " << maxSeat << " passengers\n";	
+		cout << "   Minimum Capacity : " << right << setw(2) << minSeat << " passengers\n";
+		cout << "   Maximum Capacity : " << right << setw(2) << maxSeat << " passengers\n";	
 		
 		cout << "\n   How many passengers will be travelling?\n\n";
 		do {
-			cout << "Minimum number of passengers : ";
+			if (invalidInput) {
+				clearPreviousLine();
+			}
+			cout << "   Minimum number of passengers : ";
+			getline(cin, input);
+			if (!isInt(input)) {
+				invalidInput = true;
+			} else {
+				if (stringToInt(input) < minSeat || stringToInt(input) > maxSeat) {
+					invalidInput = true;
+				} else {
+					invalidInput = false;
+				}
+			}
+		} while (invalidInput);
+		
+		filterMinSeat = stringToInt(input);
+		input = "";
+		
+		clearPreviousLine();
+		if (filterMinSeat == maxSeat) {
+			cout << "   Number of passengers : " << right << setw(2) << filterMinSeat << " passengers\n";
+		} else {
+			cout << "   Minimum number of passengers : " << right << setw(2) << filterMinSeat << " passengers\n";
+			do {
+				if (invalidInput) {
+					clearPreviousLine();
+				}
+				cout << "   Maximum number of passengers : ";
+				getline(cin, input);
+				if (!isInt(input)) {
+					invalidInput = true;
+				} else {
+					if (stringToInt(input) < filterMinSeat || stringToInt(input) > maxSeat) {
+						invalidInput = true;
+					} else {
+						invalidInput = false;
+					}
+				}
+			} while (invalidInput);
+			
+			filterMaxSeat = stringToInt(input);
+			
+			if (filterMaxSeat == filterMinSeat) {
+				clearPreviousLine(2);
+				cout << "   Number of passengers : " << right << setw(2) << filterMinSeat << " passengers\n";
+			} else {
+				clearPreviousLine();
+				cout << "   Maximum number of passengers : " << right << setw(2) << filterMaxSeat << " passengers\n";
+			}
+		}
+	}
+	
+	cout << "\n\n2. RENTAL DURATION" << endl;
+	cout << "--------------------------------------------------------------------------------\n";
+	cout << "   How would you like to rent the vehicle?" << endl << endl;
+	cout << "   [1] Hourly Rental" << endl;
+	cout << "   [2] Daily Rental" << endl << endl;
+	
+	do {
+		if (invalidInput) {
+			clearPreviousLine();
+		}
+		cout << "   Please select your rental type: ";
+		getline(cin, input);
+		
+		if (!isInt(input)) {
+			invalidInput = true;
+		} else {
+			if (input == "1" || input == "2") {
+				invalidInput = false;
+			} else {
+				invalidInput = true;
+			}
+		}
+	} while (invalidInput);
+	
+	rentalType = stringToInt(input);
+	input = "";
+	
+	cout << "\n\n3. RENTAL BUDGET" << endl;
+	cout << "--------------------------------------------------------------------------------\n";
+	cout << "   Please refer to the rental rates below before specifying your budget." << endl << endl;
+	
+	cout << fixed << setprecision(2);
+	
+	cout << "   +----------------------+-------------------------+" << endl;
+	cout << "   | Rental Type          | Price Range (RM)        |" << endl;
+	cout << "   +----------------------+-------------------------+" << endl;
+	cout << "   | Hourly Rental        | RM " << right << setw(7) << minHourlyRate <<
+								     " - RM " << right << setw(7) << maxHourlyRate << " |" << endl;
+	cout << "   | Daily Rental         | RM " << right << setw(7) << minDailyRate <<
+								     " - RM " << right << setw(7) << maxDailyRate << " |" << endl;
+	cout << "   +----------------------+-------------------------+" << endl << endl;
+	
+	cout << "   Specify your rental budget (Enter 'X' if you do not have a specific budget)" << endl << endl;
+	
+	if (rentalType == 1) {
+		
+		do {
+			if (invalidInput) {
+				clearPreviousLine();
+			}
+			cout << "   Minimum Hourly Budget (RM): ";
 			getline(cin, input);
 			
+			if (toUppercase(input) != "X") {
+				if (!isDouble(input)) {
+					invalidInput = true;
+				} else {
+					if (stringToDouble(input) < minHourlyRate || stringToInt(input) > maxHourlyRate) {
+						invalidInput = true;
+					} else {
+						invalidInput = false;
+					}
+				}
+			} else {
+				invalidInput = false;
+			}
+		} while (invalidInput);
+		
+		invalidInput = false;
+		
+		if (toUppercase(input) != "X") {
+			filterMinHourlyRate = stringToDouble(input);
+			input = "";
 			
-		} while (false);
+			do {
+				if (invalidInput) {
+					clearPreviousLine();
+				}
+				cout << "   Maximum Hourly Budget (RM): ";
+				getline(cin, input);
+				
+				if (toUppercase(input) != "X") {
+					if (!isDouble(input)) {
+						invalidInput = true;
+					} else {
+						if (stringToDouble(input) < filterMinHourlyRate || stringToInt(input) > maxHourlyRate) {
+							invalidInput = true;
+						} else {
+							invalidInput = false;
+						}
+					}
+				} else {
+					invalidInput = false;
+				}
+			} while (invalidInput);
+			filterMaxHourlyRate = stringToDouble(input);
+			input = "";
+			if (filterMaxHourlyRate == filterMinHourlyRate) {
+				clearPreviousLine(2);
+				cout << "   Maximum Hourly Budget (RM): " << filterMaxHourlyRate << endl;
+			}
+		}
 	}
 	
 	pause();
@@ -1520,4 +1678,45 @@ double stringToDouble (string input) {
 	
 	// Return the converted double value
 	return result;
+}
+
+// Function to determine the minimum and maximum seat capacity and rental rates
+void findMinMax (string category, string licenseClass, int &minSeat, int &maxSeat,
+				 double &minHourlyRate, double &maxHourlyRate,
+				 double &minDailyRate, double &maxDailyRate) {
+	
+	// Search through all available car models
+	for (int i = 0; i < 35; i++) {
+		
+		// Check whether the current car belongs to the selected category
+		if (cars[i].category == category || category == "All") {
+			
+			// Skip manual transmission vehicles if the user holds a Class DA driving licence
+			if (licenseClass == "DA" && cars[i].transmission == "Manual") {
+				continue;
+			} else {
+				// Determine the minimum passenger capacity
+				if ((minSeat > cars[i].passenger) || (minSeat == 0)) {
+					minSeat = cars[i].passenger;
+				}
+				
+				// Determine the maximum passenger capacity
+				if (maxSeat < cars[i].passenger) {
+					maxSeat = cars[i].passenger;
+				}
+				
+				// Determine the minimum hourly and corresponding daily rental rates
+				if ((minHourlyRate > cars[i].hourlyRate) || (minHourlyRate == 0)) {
+					minHourlyRate = cars[i].hourlyRate;
+					minDailyRate = cars[i].dailyRate;
+				}
+				
+				// Determine the maximum hourly and corresponding daily rental rates
+				if (maxHourlyRate < cars[i].hourlyRate) {
+					maxHourlyRate = cars[i].hourlyRate;
+					maxDailyRate = cars[i].dailyRate;
+				}
+			}
+		}
+	}
 }
