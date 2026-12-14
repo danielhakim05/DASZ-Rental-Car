@@ -45,6 +45,7 @@ Important Component
 #include <iostream>
 #include <string>
 #include <iomanip>
+#include <cmath>
 #include <cstdlib>
 
 using namespace std;
@@ -129,6 +130,8 @@ void pause ();
 void clearPreviousLine(int loop = 1);
 string toLowercase (string text);
 string toUppercase (string text);
+bool isInt (string input);
+bool isDouble (string input);
 bool isName(string name);
 bool isPhoneNumber (string phoneNumber);
 bool isLeapYear (int year);
@@ -368,7 +371,13 @@ int main () {
 	string option;
 	string input;
 	
-	int 
+	int minSeat = 0, maxSeat = 0;
+	double minHourlyRate = 0, maxHourlyRate = 0,
+		   minDailyRate = 0, maxDailyRate = 0;
+		   
+	int filterMinSeat = 0, filterMaxSeat = 0;
+	double filterMinHourlyRate = 0, filterMaxHourlyRate = 0,
+		   filterMinDailyRate = 0, filterMaxDailyRate = 0;
 	
 	// Declare a User structure variable to store user information
 	User user;
@@ -721,11 +730,11 @@ int main () {
 		} while ((option != "1") && (option != "2"));
 		
 		// Assign the corresponding driving licence class based on the selected option
-		switch (option) {
-			case "1":
+		switch (stringToInt(option)) {
+			case 1:
 				user.licenseClass = "D";
 				break;
-			case "2":
+			case 2:
 				user.licenseClass = "DA";
 				break;
 		}
@@ -767,9 +776,49 @@ int main () {
 	clear();
 	displayMainTitle();
 	
-	switch (option) {
-		case "1":
+	switch (stringToInt(option)) {
+		case 1:
+			for (int i = 0; i < 35; i++) {
+				if (cars[i].category == "Hatchback") {
+					if ((minSeat > cars[i].passenger) || (minSeat == 0)) {
+						minSeat = cars[i].passenger;
+					}
+					
+					if (maxSeat < cars[i].passenger) {
+						maxSeat = cars[i].passenger;
+					}
+					
+					if ((minHourlyRate > cars[i].hourlyRate) || (minHourlyRate == 0)) {
+						minHourlyRate = cars[i].hourlyRate;
+						minDailyRate = cars[i].dailyRate;
+					}
+					
+					if (maxHourlyRate < cars[i].hourlyRate) {
+						maxHourlyRate = cars[i].hourlyRate;
+						maxDailyRate = cars[i].dailyRate;
+					}
+				}
+			}
+			break;
+	}
+	
+	cout << BOLD UNDERLINE BLUE "\nVehicle Requirements\n" RESET;
+	cout << "\nPlease specify your preferred vehicle requirements.\n";
+	cout << "\n1. PASSENGER CAPACITY" << endl;
+	cout << "--------------------------------------------------------------------------------\n";
+	if (minSeat == maxSeat) {
+		cout << "   Capacity		 : " << minSeat << " passengers\n";
+	} else {
+		cout << "   Minimum Capacity : " << minSeat << " passengers\n";
+		cout << "   Maximum Capacity : " << maxSeat << " passengers\n";	
+		
+		cout << "\n   How many passengers will be travelling?\n\n";
+		do {
+			cout << "Minimum number of passengers : ";
+			getline(cin, input);
 			
+			
+		} while (false);
 	}
 	
 	pause();
@@ -963,6 +1012,63 @@ string toUppercase (string text) {
 	return text;
 }
 
+// Function to validate whether a string contains only integer digits
+bool isInt (string input) {
+	
+	// Get the total number of characters in the input string
+	int length = input.length();
+	
+	// Check each character in the input string
+	for (int i = 0; i < length; i++) {
+		
+		// Reject the input if the character is not a numeric digit (0-9)
+		if (input[i] < '0' || input[i] > '9') {
+			return false;
+		}
+	}
+	
+	// Return true if all characters are numeric digits
+	return true;
+}
+
+// Function to validate whether a string contains a valid decimal number format
+bool isDouble (string input) {
+	
+	// Get the total number of characters in the input string
+	int length = input.length();
+	
+	// Initialise a counter to track the number of decimal points
+	int countPoint = 0;
+	
+	// Check each character in the input string
+	for (int i = 0; i < length; i++) {
+		
+		// Check whether the current character is not a numeric digit (0-9)
+		if (input[i] < '0' || input[i] > '9') {
+			
+			// Count the decimal point if the character is a dot
+			if (input[i] == '.') {
+				countPoint++;
+			} else {
+				// Reject the input if it contains an unsupported character
+				return false;
+			}
+		}
+	}
+	
+	// Reject input containing only a decimal point
+	if (countPoint == 1 && length == 1) {
+	    return false;
+	}
+	
+	// Reject the input if more than one decimal point is present
+	if (countPoint > 1) {
+		return false;
+	} else {
+		// Accept the input if it contains only digits and at most one decimal point
+		return true;
+	}
+}
 
 // Function to validate whether the input contains an acceptable name format
 bool isName (string name) {
