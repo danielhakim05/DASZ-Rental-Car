@@ -117,32 +117,49 @@ struct stateCode {
 	string code[5];
 };
 
+// Structure to temporarily store user inputs in different data types
+struct TEMP {
+	string strInput;
+	int intInput;
+	double doubleInput;
+};
+
 // ============================================================
 //                     FUNCTION PROTOTYPES
 // ============================================================
 
-void displayMainTitle ();
-void displayRule();
-void displayVehicleCategory ();
+void displayMainTitle ();				// Display the main program title
+void displayRule();						// Display a horizontal divider or rule
+void displayVehicleCategory ();			// Display available vehicle categories
 
-void clear ();
-void pause ();
-void clearPreviousLine(int loop = 1);
-string toLowercase (string text);
-string toUppercase (string text);
-bool isInt (string input);
-bool isDouble (string input);
-bool isName(string name);
-bool isPhoneNumber (string phoneNumber);
-bool isLeapYear (int year);
-IC extractICNumber (string ic);
-bool isConfirmed (string confirmation, bool wantAnswer = false);
-bool confirmation(string category, string input);
-int stringToInt (string input);
-double stringToDouble (string input);
+void clear ();							// Clear the console screen
+void pause ();							// Pause program execution
+void clearPreviousLine(int loop = 1);	// Clear previous console line(s)
+
+string toLowercase (string text);		// Convert string to lowercase
+string toUppercase (string text);		// Convert string to uppercase
+
+bool isInt (string input);					// Check whether input is a valid integer
+bool isDouble (string input);				// Check whether input is a valid double
+bool isName(string name);					// Validate a person's name
+bool isPhoneNumber (string phoneNumber);	// Validate a phone number
+bool isLeapYear (int year);					// Check whether a year is a leap year
+
+IC extractICNumber (string ic);				// Extract information from an IC number
+
+bool isConfirmed (string confirmation, bool wantAnswer = false); // Validate confirmation input
+bool confirmation(string category, string input); // Confirm a selected category or input
+string vehiclePick ();						// Display vehicle categories, validate selection, and return the selected category
+
+
+int stringToInt (string input);				// Convert string to integer
+double stringToDouble (string input);		// Convert string to double
+
 void findMinMax (string category, string licenseClass, int &minSeat, int &maxSeat,
 				 double &minHourlyRate, double &maxHourlyRate,
-				 double &minDailyRate, double &maxDailyRate);
+				 double &minDailyRate, double &maxDailyRate); // Find minimum and maximum vehicle specifications and rental rates
+
+void resetTemp (TEMP &temp);				// Reset all members of the TEMP structure
 
 // ============================================================
 //               ARRAY OF STRUCTURE DECLARATION
@@ -375,6 +392,7 @@ int main () {
 	string option;
 	string input;
 	string category;
+	TEMP temp;
 	
 	int minSeat = 0, maxSeat = 0;
 	double minHourlyRate = 0, maxHourlyRate = 0,
@@ -759,103 +777,47 @@ int main () {
 	// =====================================================================
 	//                            VEHICLE CATEGORY                          
 	// =====================================================================
-	
-	clear();
-	displayMainTitle();
-	displayVehicleCategory();
-	cout << "\n\n--------------------------------------------------------------------------------\n\n";
+	category = "";
 	do {
-		if (count > 0) {
-			clearPreviousLine();
-		} 
-		if (count == 1) {
-			cout << RED "Invalid input, please insert the correct format: "
-					BOLD "0 - 7 only\n" RESET;
-		}
-		cout << "Select vehicle category (0-7): ";
-		getline(cin, option);
-		
-		count++;
-	} while ((option < "0") || (option > "7"));
-	
-	clear();
-	displayMainTitle();
-	
-	switch (stringToInt(option)) {
-		case 1:
-			category = "Hatchback";
-			break;
-		case 2:
-			category = "Sedan";
-			break;
-		case 3:
-			category = "SUV";
-			break;
-		case 4:
-			category = "MPV";
-			break;
-		case 5:
-			category = "Premium MPV";
-			break;
-		case 6:
-			category = "Pickup / 4WD";
-			break;
-		case 7:
-			category = "Van";
-			break;
-		default:
-			category = "All";
-			break;
-	}
-	
-	findMinMax(category, user.licenseClass, minSeat, maxSeat, minHourlyRate, maxHourlyRate, minDailyRate, maxDailyRate);
-	
-	cout << endl << BLUE BOLD UNDERLINE "Vehicle Requirements - "<< category << "\n" RESET;
-	cout << "\nPlease specify your preferred vehicle requirements.\n";
-	cout << "\n1. PASSENGER CAPACITY" << endl;
-	cout << "--------------------------------------------------------------------------------\n";
-	if (minSeat == maxSeat) {
-		cout << "   Capacity		 : " << right << setw(2) << minSeat << " passengers\n";
-	} else {
-		cout << "   Minimum Capacity : " << right << setw(2) << minSeat << " passengers\n";
-		cout << "   Maximum Capacity : " << right << setw(2) << maxSeat << " passengers\n";	
-		
-		cout << "\n   How many passengers will be travelling?\n\n";
-		do {
-			if (invalidInput) {
-				clearPreviousLine();
-			}
-			cout << "   Minimum number of passengers : ";
-			getline(cin, input);
-			if (!isInt(input)) {
-				invalidInput = true;
-			} else {
-				if (stringToInt(input) < minSeat || stringToInt(input) > maxSeat) {
-					invalidInput = true;
-				} else {
-					invalidInput = false;
+		if (category == "") {
+			do {
+				category = vehiclePick();
+				findMinMax(category, user.licenseClass, minSeat, maxSeat, minHourlyRate, maxHourlyRate, minDailyRate, maxDailyRate);
+				if (minSeat == 0) {
+					clear();
+					displayMainTitle();
+					cout << RED BOLD "\nThere is no available vehicle.\n" RESET;
+					pause();
 				}
-			}
-		} while (invalidInput);
+			} while (minSeat == 0);
+		}
 		
-		filterMinSeat = stringToInt(input);
-		input = "";
+		// Clear the console and redisplay the main title
+		clear();
+		displayMainTitle();
 		
-		clearPreviousLine();
-		if (filterMinSeat == maxSeat) {
-			cout << "   Number of passengers : " << right << setw(2) << filterMinSeat << " passengers\n";
+		cout << endl << BLUE BOLD UNDERLINE "Vehicle Requirements - "<< category << "\n" RESET;
+		cout << "\nPlease specify your preferred vehicle requirements.\n";
+		cout << "\n1. PASSENGER CAPACITY" << endl;
+		cout << "--------------------------------------------------------------------------------\n";
+		if (minSeat == maxSeat) {
+			cout << "   Capacity		 : " << right << setw(2) << minSeat << " passengers\n";
 		} else {
-			cout << "   Minimum number of passengers : " << right << setw(2) << filterMinSeat << " passengers\n";
+			cout << "   Minimum Capacity : " << right << setw(2) << minSeat << " passengers\n";
+			cout << "   Maximum Capacity : " << right << setw(2) << maxSeat << " passengers\n";	
+			
+			cout << "\n   How many passengers will be travelling?\n\n";
 			do {
 				if (invalidInput) {
 					clearPreviousLine();
 				}
-				cout << "   Maximum number of passengers : ";
-				getline(cin, input);
-				if (!isInt(input)) {
+				cout << "   Minimum number of passengers : ";
+				getline(cin, temp.strInput);
+				if (!isInt(temp.strInput)) {
 					invalidInput = true;
 				} else {
-					if (stringToInt(input) < filterMinSeat || stringToInt(input) > maxSeat) {
+					temp.intInput = stringToInt(temp.strInput);
+					if (temp.intInput < minSeat || temp.intInput > maxSeat) {
 						invalidInput = true;
 					} else {
 						invalidInput = false;
@@ -863,79 +825,110 @@ int main () {
 				}
 			} while (invalidInput);
 			
-			filterMaxSeat = stringToInt(input);
+			filterMinSeat = temp.intInput;
+			resetTemp(temp);
 			
-			if (filterMaxSeat == filterMinSeat) {
-				clearPreviousLine(2);
+			clearPreviousLine();
+			if (filterMinSeat == maxSeat) {
 				cout << "   Number of passengers : " << right << setw(2) << filterMinSeat << " passengers\n";
 			} else {
-				clearPreviousLine();
-				cout << "   Maximum number of passengers : " << right << setw(2) << filterMaxSeat << " passengers\n";
+				cout << "   Minimum number of passengers : " << right << setw(2) << filterMinSeat << " passengers\n";
+				do {
+					if (invalidInput) {
+						clearPreviousLine();
+					}
+					cout << "   Maximum number of passengers : ";
+					getline(cin, temp.strInput);
+					if (!isInt(temp.strInput)) {
+						invalidInput = true;
+					} else {
+						temp.intInput = stringToInt(temp.strInput);
+						if (temp.intInput < filterMinSeat || temp.intInput > maxSeat) {
+							invalidInput = true;
+						} else {
+							invalidInput = false;
+						}
+					}
+				} while (invalidInput);
+				
+				filterMaxSeat = temp.intInput;
+				
+				if (filterMaxSeat == filterMinSeat) {
+					clearPreviousLine(2);
+					cout << "   Number of passengers : " << right << setw(2) << filterMinSeat << " passengers\n";
+				} else {
+					clearPreviousLine();
+					cout << "   Maximum number of passengers : " << right << setw(2) << filterMaxSeat << " passengers\n";
+				}
 			}
 		}
-	}
-	
-	cout << "\n\n2. RENTAL DURATION" << endl;
-	cout << "--------------------------------------------------------------------------------\n";
-	cout << "   How would you like to rent the vehicle?" << endl << endl;
-	cout << "   [1] Hourly Rental" << endl;
-	cout << "   [2] Daily Rental" << endl << endl;
-	
-	do {
-		if (invalidInput) {
-			clearPreviousLine();
-		}
-		cout << "   Please select your rental type: ";
-		getline(cin, input);
 		
-		if (!isInt(input)) {
-			invalidInput = true;
-		} else {
-			if (input == "1" || input == "2") {
-				invalidInput = false;
-			} else {
-				invalidInput = true;
-			}
-		}
-	} while (invalidInput);
-	
-	rentalType = stringToInt(input);
-	input = "";
-	
-	cout << "\n\n3. RENTAL BUDGET" << endl;
-	cout << "--------------------------------------------------------------------------------\n";
-	cout << "   Please refer to the rental rates below before specifying your budget." << endl << endl;
-	
-	cout << fixed << setprecision(2);
-	
-	cout << "   +----------------------+-------------------------+" << endl;
-	cout << "   | Rental Type          | Price Range (RM)        |" << endl;
-	cout << "   +----------------------+-------------------------+" << endl;
-	cout << "   | Hourly Rental        | RM " << right << setw(7) << minHourlyRate <<
-								     " - RM " << right << setw(7) << maxHourlyRate << " |" << endl;
-	cout << "   | Daily Rental         | RM " << right << setw(7) << minDailyRate <<
-								     " - RM " << right << setw(7) << maxDailyRate << " |" << endl;
-	cout << "   +----------------------+-------------------------+" << endl << endl;
-	
-	cout << "   Specify your rental budget (Enter 'X' if you do not have a specific budget)" << endl << endl;
-	
-	if (rentalType == 1) {
+		resetTemp(temp);
+		
+		cout << "\n\n2. RENTAL DURATION" << endl;
+		cout << "--------------------------------------------------------------------------------\n";
+		cout << "   How would you like to rent the vehicle?" << endl << endl;
+		cout << "   [1] Hourly Rental" << endl;
+		cout << "   [2] Daily Rental" << endl << endl;
 		
 		do {
 			if (invalidInput) {
 				clearPreviousLine();
 			}
-			cout << "   Minimum Hourly Budget (RM): ";
-			getline(cin, input);
+			cout << "   Please select your rental type: ";
+			getline(cin, temp.strInput);
 			
-			if (toUppercase(input) != "X") {
-				if (!isDouble(input)) {
+			if (!isInt(temp.strInput)) {
+				invalidInput = true;
+			} else {
+				temp.intInput = stringToInt(temp.strInput);
+				if (temp.intInput == 1 || temp.intInput == 2) {
+					invalidInput = false;
+				} else {
+					invalidInput = true;
+				}
+			}
+		} while (invalidInput);
+		
+		rentalType = temp.intInput;
+		resetTemp(temp);
+		
+		cout << "\n\n3. RENTAL BUDGET" << endl;
+		cout << "--------------------------------------------------------------------------------\n";
+		cout << "   Please refer to the rental rates below before specifying your budget." << endl << endl;
+		
+		cout << fixed << setprecision(2);
+		
+		cout << "   +----------------------+-------------------------+" << endl;
+		cout << "   | Rental Type          | Price Range (RM)        |" << endl;
+		cout << "   +----------------------+-------------------------+" << endl;
+		cout << "   | Hourly Rental        | RM " << right << setw(7) << minHourlyRate <<
+									     " - RM " << right << setw(7) << maxHourlyRate << " |" << endl;
+		cout << "   | Daily Rental         | RM " << right << setw(7) << minDailyRate <<
+									     " - RM " << right << setw(7) << maxDailyRate << " |" << endl;
+		cout << "   +----------------------+-------------------------+" << endl << endl;
+		
+		cout << "   Specify your rental budget (Enter 'X' if you do not have a specific budget)" << endl << endl;
+		
+		do {
+			if (invalidInput) {
+				clearPreviousLine();
+			}
+			if (rentalType == 1)
+				cout << "   Minimum Hourly Budget (RM): ";
+			else if (rentalType == 2)
+				cout << "   Minimum Daily Budget (RM): ";
+			getline(cin, temp.strInput);
+			
+			if (toUppercase(temp.strInput) != "X") {
+				if (!isDouble(temp.strInput)) {
 					invalidInput = true;
 				} else {
-					if (stringToDouble(input) < minHourlyRate || stringToInt(input) > maxHourlyRate) {
-						invalidInput = true;
-					} else {
-						invalidInput = false;
+					temp.doubleInput = stringToDouble(temp.strInput);
+					if (rentalType == 1) {
+						invalidInput = (temp.doubleInput < minHourlyRate || temp.doubleInput > maxHourlyRate);
+					} else if (rentalType == 2) {
+						invalidInput = (temp.doubleInput < minDailyRate || temp.doubleInput > maxDailyRate);
 					}
 				}
 			} else {
@@ -945,41 +938,89 @@ int main () {
 		
 		invalidInput = false;
 		
-		if (toUppercase(input) != "X") {
-			filterMinHourlyRate = stringToDouble(input);
-			input = "";
+		if (toUppercase(temp.strInput) != "X") {
+			if (rentalType == 1)
+				filterMinHourlyRate = temp.doubleInput;
+			else
+				filterMinDailyRate = temp.doubleInput;
+			resetTemp(temp);
 			
 			do {
 				if (invalidInput) {
 					clearPreviousLine();
 				}
-				cout << "   Maximum Hourly Budget (RM): ";
-				getline(cin, input);
+				if (rentalType == 1)
+					cout << "   Maximum Hourly Budget (RM): ";
+				else
+					cout << "   Maximum Daily Budget (RM): ";
+				getline(cin, temp.strInput);
 				
-				if (toUppercase(input) != "X") {
-					if (!isDouble(input)) {
+				if (toUppercase(temp.strInput) != "X") {
+					if (!isDouble(temp.strInput)) {
 						invalidInput = true;
 					} else {
-						if (stringToDouble(input) < filterMinHourlyRate || stringToInt(input) > maxHourlyRate) {
-							invalidInput = true;
-						} else {
-							invalidInput = false;
+						temp.doubleInput = stringToDouble(temp.strInput);
+						if (rentalType == 1) {
+							invalidInput = (temp.doubleInput < filterMinHourlyRate || temp.doubleInput > maxHourlyRate);
+						} else if (rentalType == 2) {
+							invalidInput = (temp.doubleInput < filterMinDailyRate || temp.doubleInput > maxDailyRate);
 						}
 					}
 				} else {
 					invalidInput = false;
 				}
 			} while (invalidInput);
-			filterMaxHourlyRate = stringToDouble(input);
-			input = "";
+			
+			if (toUppercase(temp.strInput) == "X") {
+				if (rentalType == 1)
+					filterMaxHourlyRate = maxHourlyRate;
+				else
+					filterMaxDailyRate = maxDailyRate;
+			} else {
+				if (rentalType == 1)
+					filterMaxHourlyRate = temp.doubleInput;
+				else
+					filterMaxDailyRate = temp.doubleInput;
+			}
+			
+			resetTemp(temp);
+			
 			if (filterMaxHourlyRate == filterMinHourlyRate) {
 				clearPreviousLine(2);
 				cout << "   Maximum Hourly Budget (RM): " << filterMaxHourlyRate << endl;
 			}
 		}
-	}
+		
+		cout << "\n\n--------------------------------------------------------------------------------\n";
+		
+		cout << "[1] Confirm Requirements" << endl;
+		cout << "[2] Modify Requirements" << endl;
+		cout << "[0] Back to Vehicle Categories" << endl << endl;
+		
+		do {
+			if (invalidInput)
+				clearPreviousLine();
+			
+			cout << "Select your option: ";
+			getline(cin, temp.strInput);
+			
+			if (!isInt(temp.strInput)) {
+				invalidInput = true;
+			} else {
+				temp.intInput = stringToInt(temp.strInput);
+				if (temp.intInput < 0 || temp.intInput > 2) {
+					invalidInput = true;
+				} else {
+					invalidInput = false;
+				}
+			}
+		} while (invalidInput);
+		
+		if (temp.intInput == 0)
+			category = "";
+	} while (category == "" || temp.intInput == 2);
 	
-	pause();
+	cout << "End Selection" << endl;
 	
 	/*
 	cout << fixed << setprecision(2);
@@ -1603,6 +1644,97 @@ bool confirmation(string category, string input) {
 	return isConfirmed(confirm, true);
 }
 
+// Function to display the vehicle category menu, validate the user's selection,
+// and return the selected vehicle category.
+string vehiclePick () {
+	// Declare local variables
+	int count = 0;
+	bool invalidInput = false;
+	string category;
+	TEMP temp;
+	
+	// Clear the console and display the vehicle category menu
+	clear();
+	displayMainTitle();
+	displayVehicleCategory();
+	
+	cout << "\n\n--------------------------------------------------------------------------------\n\n";
+	
+	// Repeat input process until the user enters a valid option (0-7)
+	do {
+		// Clear the previous input line when retrying
+		if (count > 0) {
+			clearPreviousLine();
+		}
+		
+		 // Display an error message after the first invalid attempt
+		if (count == 1) {
+			cout << RED "Invalid input, please insert the correct format: "
+					BOLD "0 - 7 only\n" RESET;
+		}
+		
+		// Prompt the user to select a vehicle category
+		cout << "Select vehicle category (0-7): ";
+		getline(cin, temp.strInput);
+		
+		// Check whether the input contains a valid integer
+		invalidInput = !isInt(temp.strInput);
+		
+		// Convert the input string into an integer if it is valid
+		if (isInt(temp.strInput)) {
+			temp.intInput = stringToInt(temp.strInput);
+			
+			// Check whether the selected option is within the permitted range
+			if (temp.intInput < 0 || temp.intInput > 7) {
+				invalidInput = true;
+			}
+		}
+		
+		// Increment the counter to track the number of input attempts
+		count++;
+		
+	} while (invalidInput);
+	
+	// Assign the corresponding vehicle category based on the selected option
+	switch (temp.intInput) {
+		case 1:
+			category = "Hatchback";
+			break;
+			
+		case 2:
+			category = "Sedan";
+			break;
+			
+		case 3:
+			category = "SUV";
+			break;
+			
+		case 4:
+			category = "MPV";
+			break;
+			
+		case 5:
+			category = "Premium MPV";
+			break;
+			
+		case 6:
+			category = "Pickup / 4WD";
+			break;
+			
+		case 7:
+			category = "Van";
+			break;
+			
+		default:
+			// Option 0 represents all available vehicle categories
+			category = "All";
+			break;
+	}
+	
+	// Return the selected vehicle category
+	return category;
+}
+
 // Function to convert a string into an integer value
 int stringToInt (string input) {
 	
@@ -1719,4 +1851,11 @@ void findMinMax (string category, string licenseClass, int &minSeat, int &maxSea
 			}
 		}
 	}
+}
+
+// Function to reset all members of the TEMP structure to their default values
+void resetTemp (TEMP &temp) {
+	temp.strInput = "";			// Reset string input to empty
+	temp.intInput = 0;			// Reset integer input to 0
+	temp.doubleInput = 0.0;		// Reset double input to 0.0
 }
