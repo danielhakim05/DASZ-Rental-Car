@@ -537,7 +537,7 @@ int main () {
 	} while (!confirm);
 	
 	// Initialise the confirmation flag to false
-	confirm = "";
+	confirm = false;
 	
 	// =====================================================================
 	//                               IC NUMBER                             
@@ -638,7 +638,7 @@ int main () {
 	}
 	
 	// Initialise the confirmation flag to false
-	confirm = "";
+	confirm = false;
 	
 	// =====================================================================
 	//                              PHONE NUMBER                            
@@ -698,7 +698,7 @@ int main () {
 	} while (!confirm);
 	
 	// Initialise the confirmation flag to false
-	confirm = "";
+	confirm = false;
 	
 	// =====================================================================
 	//                             LICENSE CLASS                           
@@ -771,24 +771,45 @@ int main () {
 		
 	} while (!confirm);
 	
-	confirm = "";
+	// Initialise the confirmation flag to false
+	confirm = false;
 	
 	
 	// =====================================================================
 	//                            VEHICLE CATEGORY                          
 	// =====================================================================
+	
+	// Initialise category as an empty string
 	category = "";
+	
 	do {
+		// Check whether the user needs to select a vehicle category
 		if (category == "") {
+			
 			do {
+				// Ask the user to select a vehicle category
 				category = vehiclePick();
-				findMinMax(category, user.licenseClass, minSeat, maxSeat, minHourlyRate, maxHourlyRate, minDailyRate, maxDailyRate);
+				
+				// Find minimum and maximum specifications and rental rates
+            	// based on the selected category and user's licence class
+				findMinMax(category, user.licenseClass,
+						   minSeat, maxSeat,
+						   minHourlyRate, maxHourlyRate,
+						   minDailyRate, maxDailyRate);
+				
+				// Check whether any eligible vehicles are available
 				if (minSeat == 0) {
+					// Clear the console and display the main title
 					clear();
 					displayMainTitle();
+					
+					// Inform the user that no eligible vehicles are available
 					cout << RED BOLD "\nThere is no available vehicle.\n" RESET;
+					
+					// Pause before displaying the category menu again
 					pause();
 				}
+				
 			} while (minSeat == 0);
 		}
 		
@@ -796,228 +817,440 @@ int main () {
 		clear();
 		displayMainTitle();
 		
+		// Display the selected vehicle category in the requirements heading
 		cout << endl << BLUE BOLD UNDERLINE "Vehicle Requirements - "<< category << "\n" RESET;
+		
+		// Explain the purpose of the requirements section
 		cout << "\nPlease specify your preferred vehicle requirements.\n";
+		
+		// Display the passenger capacity section
 		cout << "\n1. PASSENGER CAPACITY" << endl;
 		cout << "--------------------------------------------------------------------------------\n";
+		
+		// Check whether all available vehicles have the same passenger capacity
 		if (minSeat == maxSeat) {
-			cout << "   Capacity		 : " << right << setw(2) << minSeat << " passengers\n";
-		} else {
-			cout << "   Minimum Capacity : " << right << setw(2) << minSeat << " passengers\n";
-			cout << "   Maximum Capacity : " << right << setw(2) << maxSeat << " passengers\n";	
 			
+			// Display the fixed passenger capacity without requesting input
+			cout << "   Capacity		 : "
+				 << right << setw(2) << minSeat << " passengers\n";
+				 
+		} else {
+			
+			// Display the minimum and maximum available passenger capacities
+			cout << "   Minimum Capacity : "
+				 << right << setw(2) << minSeat << " passengers\n";
+			
+			cout << "   Maximum Capacity : "
+				 << right << setw(2) << maxSeat << " passengers\n";	
+			
+			// Ask the user to specify the preferred number of passengers
 			cout << "\n   How many passengers will be travelling?\n\n";
+			
+			// Reset the input validation flag before collecting requirements
+			invalidInput = false;
+			
+			// Get the minimum passenger requirement
 			do {
+				// Clear the previous input line if the previous input was invalid
 				if (invalidInput) {
 					clearPreviousLine();
 				}
+				
+				// Prompt the user to enter the minimum number of passengers
 				cout << "   Minimum number of passengers : ";
 				getline(cin, temp.strInput);
+				
+				// Check whether the input is a valid integer
 				if (!isInt(temp.strInput)) {
 					invalidInput = true;
 				} else {
+					// Convert the input string into an integer
 					temp.intInput = stringToInt(temp.strInput);
+					
+					// Ensure the minimum passenger requirement is within the available range
 					if (temp.intInput < minSeat || temp.intInput > maxSeat) {
 						invalidInput = true;
 					} else {
 						invalidInput = false;
 					}
 				}
+				
 			} while (invalidInput);
 			
+			// Store the user's minimum passenger requirement
 			filterMinSeat = temp.intInput;
+			
+			// Reset temporary input variables for the next input
 			resetTemp(temp);
 			
+			// Reset the input validation flag
+			invalidInput = false;
+			
+			// Clear the previous input line
 			clearPreviousLine();
+			
+			// Check whether the selected minimum capacity is equal to the maximum available capacity
 			if (filterMinSeat == maxSeat) {
-				cout << "   Number of passengers : " << right << setw(2) << filterMinSeat << " passengers\n";
+				
+				// Display a single passenger capacity value
+				cout << "   Number of passengers : "
+					 << right << setw(2) << filterMinSeat << " passengers\n";
+			
 			} else {
-				cout << "   Minimum number of passengers : " << right << setw(2) << filterMinSeat << " passengers\n";
+				
+				// Display the selected minimum passenger requirement
+				cout << "   Minimum number of passengers : "
+					 << right << setw(2) << filterMinSeat << " passengers\n";
+					 
+				// Get the maximum passenger requirement
 				do {
+					// Clear the previous input line if the previous input was invalid
 					if (invalidInput) {
 						clearPreviousLine();
 					}
+					
+					// Prompt the user to enter the maximum number of passengers
 					cout << "   Maximum number of passengers : ";
 					getline(cin, temp.strInput);
+					
+					// Check whether the input is a valid integer
 					if (!isInt(temp.strInput)) {
 						invalidInput = true;
 					} else {
+						// Convert the input string into an integer
 						temp.intInput = stringToInt(temp.strInput);
+						
+						// Ensure the maximum is not below the selected minimum
+                    	// and does not exceed the available passenger capacity
 						if (temp.intInput < filterMinSeat || temp.intInput > maxSeat) {
 							invalidInput = true;
 						} else {
 							invalidInput = false;
 						}
 					}
+					
 				} while (invalidInput);
 				
+				// Store the user's maximum passenger requirement
 				filterMaxSeat = temp.intInput;
 				
+				// Check whether the minimum and maximum passenger requirements are identical
 				if (filterMaxSeat == filterMinSeat) {
+					
+					// Clear the previous two lines and display a single capacity value
 					clearPreviousLine(2);
-					cout << "   Number of passengers : " << right << setw(2) << filterMinSeat << " passengers\n";
+					
+					cout << "   Number of passengers : "
+						 << right << setw(2) << filterMinSeat << " passengers\n";
+					
 				} else {
+					
+					 // Display the selected maximum passenger requirement
 					clearPreviousLine();
-					cout << "   Maximum number of passengers : " << right << setw(2) << filterMaxSeat << " passengers\n";
+					cout << "   Maximum number of passengers : "
+						 << right << setw(2) << filterMaxSeat << " passengers\n";
 				}
 			}
 		}
 		
+		// Reset temporary input variables before collecting rental duration
 		resetTemp(temp);
 		
+		// Display the rental duration section
 		cout << "\n\n2. RENTAL DURATION" << endl;
 		cout << "--------------------------------------------------------------------------------\n";
+		
+		// Ask the user to select their preferred rental duration
 		cout << "   How would you like to rent the vehicle?" << endl << endl;
+		
+		// Display the available rental options
 		cout << "   [1] Hourly Rental" << endl;
 		cout << "   [2] Daily Rental" << endl << endl;
 		
+		// Reset the input validation flag before collecting requirements
+		invalidInput = false;
+		
+		// Get and validate the user's rental type selection
 		do {
+			// Clear the previous input line if the previous input was invalid
 			if (invalidInput) {
 				clearPreviousLine();
 			}
+			
+			// Prompt the user to select a rental type
 			cout << "   Please select your rental type: ";
 			getline(cin, temp.strInput);
 			
+			// Check whether the input is a valid integer
 			if (!isInt(temp.strInput)) {
 				invalidInput = true;
 			} else {
+				// Convert the input string into an integer
 				temp.intInput = stringToInt(temp.strInput);
+				
+				// Ensure the selected rental type is either hourly or daily
 				if (temp.intInput == 1 || temp.intInput == 2) {
 					invalidInput = false;
 				} else {
 					invalidInput = true;
 				}
 			}
+			
 		} while (invalidInput);
 		
+		// Store the selected rental type
+        // 1 represents hourly rental, while 2 represents daily rental
 		rentalType = temp.intInput;
+		
+		// Reset temporary input variables before collecting the rental budget
 		resetTemp(temp);
 		
+		// Display the rental budget section
 		cout << "\n\n3. RENTAL BUDGET" << endl;
 		cout << "--------------------------------------------------------------------------------\n";
-		cout << "   Please refer to the rental rates below before specifying your budget." << endl << endl;
 		
+		// Inform the user to refer to the rental rates before specifying a budget
+		cout << "   Please refer to the rental rates below before specifying your budget."
+			 << endl << endl;
+		
+		// Set monetary values to display two decimal places
 		cout << fixed << setprecision(2);
 		
+		// Display the hourly and daily rental rate ranges for the selected category
 		cout << "   +----------------------+-------------------------+" << endl;
 		cout << "   | Rental Type          | Price Range (RM)        |" << endl;
 		cout << "   +----------------------+-------------------------+" << endl;
+		
+		// Display the minimum and maximum hourly rental rates
 		cout << "   | Hourly Rental        | RM " << right << setw(7) << minHourlyRate <<
 									     " - RM " << right << setw(7) << maxHourlyRate << " |" << endl;
+		
+		// Display the minimum and maximum daily rental rates
 		cout << "   | Daily Rental         | RM " << right << setw(7) << minDailyRate <<
 									     " - RM " << right << setw(7) << maxDailyRate << " |" << endl;
+		
 		cout << "   +----------------------+-------------------------+" << endl << endl;
 		
-		cout << "   Specify your rental budget (Enter 'X' if you do not have a specific budget)" << endl << endl;
+		// Inform the user that entering 'X' means they have no specific budget preference
+		cout << "   Specify your rental budget (Enter 'X' if you do not have a specific budget)"
+			 << endl << endl;
 		
+		// Reset the input validation flag before collecting the minimum budget
+		invalidInput = false;
+		
+		// Get and validate the user's minimum rental budget
 		do {
+			// Clear the previous input line if the previous input was invalid
 			if (invalidInput) {
 				clearPreviousLine();
 			}
+			
+			// Display the appropriate budget prompt based on the selected rental type
 			if (rentalType == 1)
 				cout << "   Minimum Hourly Budget (RM): ";
 			else if (rentalType == 2)
 				cout << "   Minimum Daily Budget (RM): ";
+			
+			// Get the user's minimum budget
 			getline(cin, temp.strInput);
 			
+			// Check whether the user has entered 'X' to indicate no specific budget
 			if (toUppercase(temp.strInput) != "X") {
+				
+				// Check whether the input is a valid decimal number
 				if (!isDouble(temp.strInput)) {
 					invalidInput = true;
 				} else {
+					// Convert the input string into a double value
 					temp.doubleInput = stringToDouble(temp.strInput);
+					
+					// Validate the minimum budget against the selected rental type's rate range
 					if (rentalType == 1) {
-						invalidInput = (temp.doubleInput < minHourlyRate || temp.doubleInput > maxHourlyRate);
+						// Check whether the hourly budget is within the available hourly rate range
+						invalidInput = (temp.doubleInput < minHourlyRate ||
+									    temp.doubleInput > maxHourlyRate);
+						
 					} else if (rentalType == 2) {
-						invalidInput = (temp.doubleInput < minDailyRate || temp.doubleInput > maxDailyRate);
+						// Check whether the daily budget is within the available daily rate range
+						invalidInput = (temp.doubleInput < minDailyRate ||
+										temp.doubleInput > maxDailyRate);
+					
 					}
 				}
+				
 			} else {
+				// Accept 'X' to indicate that the user has no specific budget preference
 				invalidInput = false;
+				
 			}
+			
 		} while (invalidInput);
 		
-		invalidInput = false;
-		
+		// Check whether the user has specified a minimum budget instead of entering 'X'
 		if (toUppercase(temp.strInput) != "X") {
+			
+			// Store the minimum budget according to the selected rental type
 			if (rentalType == 1)
 				filterMinHourlyRate = temp.doubleInput;
 			else
 				filterMinDailyRate = temp.doubleInput;
+			
+			// Reset temporary input variables before collecting the maximum budget
 			resetTemp(temp);
 			
+			// Reset the input validation flag
+			invalidInput = false;
+			
+			// Get and validate the user's maximum rental budget
 			do {
+				// Clear the previous input line if the previous input was invalid
 				if (invalidInput) {
 					clearPreviousLine();
 				}
+				
+				// Display the appropriate maximum budget prompt based on the rental type
 				if (rentalType == 1)
 					cout << "   Maximum Hourly Budget (RM): ";
 				else
 					cout << "   Maximum Daily Budget (RM): ";
+				
+				// Get the user's maximum budget
 				getline(cin, temp.strInput);
 				
+				// Check whether the user has entered 'X' to indicate no specific maximum budget
 				if (toUppercase(temp.strInput) != "X") {
+					
+					// Check whether the input is a valid decimal number
 					if (!isDouble(temp.strInput)) {
 						invalidInput = true;
 					} else {
+						// Convert the input string into a double value
 						temp.doubleInput = stringToDouble(temp.strInput);
+						
+						// Validate the maximum budget against the selected rental type's rate range
 						if (rentalType == 1) {
-							invalidInput = (temp.doubleInput < filterMinHourlyRate || temp.doubleInput > maxHourlyRate);
+							// Ensure the maximum hourly budget is not below the minimum
+                   			// and does not exceed the highest available hourly rate
+							invalidInput = (temp.doubleInput < filterMinHourlyRate ||
+											temp.doubleInput > maxHourlyRate);
+							
 						} else if (rentalType == 2) {
-							invalidInput = (temp.doubleInput < filterMinDailyRate || temp.doubleInput > maxDailyRate);
+							// Ensure the maximum daily budget is not below the minimum
+                    		// and does not exceed the highest available daily rate
+							invalidInput = (temp.doubleInput < filterMinDailyRate ||
+											temp.doubleInput > maxDailyRate);
+						
 						}
 					}
+					
 				} else {
+					// Accept 'X' to indicate that the user has no specific maximum budget
 					invalidInput = false;
 				}
+			
 			} while (invalidInput);
 			
+			// Assign the maximum budget based on the user's input
 			if (toUppercase(temp.strInput) == "X") {
+				
+				// Use the highest available rate when no maximum budget is specified
 				if (rentalType == 1)
 					filterMaxHourlyRate = maxHourlyRate;
 				else
 					filterMaxDailyRate = maxDailyRate;
+				
 			} else {
+				
+				// Store the specified maximum budget according to the rental type
 				if (rentalType == 1)
 					filterMaxHourlyRate = temp.doubleInput;
 				else
 					filterMaxDailyRate = temp.doubleInput;
+			
 			}
 			
-			resetTemp(temp);
-			
-			if (filterMaxHourlyRate == filterMinHourlyRate) {
+			// Check whether the minimum and maximum hourly budgets are identical
+			if ((filterMaxHourlyRate == filterMinHourlyRate) && rentalType == 1) {
+				
+				// Clear the previous two lines and display a single hourly budget value
 				clearPreviousLine(2);
-				cout << "   Maximum Hourly Budget (RM): " << filterMaxHourlyRate << endl;
+				cout << "   Maximum Hourly Budget (RM): "
+					 << filterMaxHourlyRate << endl;
+			
+			// Check whether the minimum and maximum daily budgets are identical
+			} else if (filterMaxDailyRate == filterMinDailyRate && rentalType == 2) {
+				
+				// Clear the previous two lines and display a single daily budget value
+				clearPreviousLine(2);
+				cout << "   Maximum Daily Budget (RM): "
+					 << filterMaxDailyRate << endl;
+			
+			// Check whether the user entered 'X' for the maximum budget
+			} else if (toUppercase(temp.strInput) == "X") {
+				
+				// Display the maximum budget using the highest available rate
+				if (rentalType == 1) {
+					clearPreviousLine();
+					cout << "   Maximum Hourly Budget (RM): "
+						 << filterMaxHourlyRate << endl;
+				} else {
+					clearPreviousLine();
+					cout << "   Maximum Daily Budget (RM): "
+						 << filterMaxDailyRate << endl;
+				}
 			}
 		}
 		
+		// Display a divider before the requirements menu
 		cout << "\n\n--------------------------------------------------------------------------------\n";
 		
+		// Display the available actions for the user's requirements
 		cout << "[1] Confirm Requirements" << endl;
 		cout << "[2] Modify Requirements" << endl;
 		cout << "[0] Back to Vehicle Categories" << endl << endl;
 		
+		// Reset temporary input variables and clear the input validation flag
+		resetTemp(temp);
+		invalidInput = false;
+		
+		// Get and validate the user's menu selection
 		do {
+			// Clear the previous input line if the previous input was invalid
 			if (invalidInput)
 				clearPreviousLine();
 			
+			// Prompt the user to select an option
 			cout << "Select your option: ";
 			getline(cin, temp.strInput);
 			
+			// Check whether the input is a valid integer
 			if (!isInt(temp.strInput)) {
 				invalidInput = true;
+			
+			// Ensure that the input is not empty
+			} else if (temp.strInput.length() == 0) {
+				invalidInput = true;
+			
 			} else {
+				// Convert the input string into an integer
 				temp.intInput = stringToInt(temp.strInput);
+				
+				// Ensure the selected option is within the permitted range (0-2)
 				if (temp.intInput < 0 || temp.intInput > 2) {
 					invalidInput = true;
 				} else {
 					invalidInput = false;
 				}
 			}
+			
 		} while (invalidInput);
 		
+		// Check whether the user wants to return to the vehicle category menu
 		if (temp.intInput == 0)
 			category = "";
+			
+		// Repeat the requirements process if the user wants to return to categories
+		// or modify the existing requirements	
 	} while (category == "" || temp.intInput == 2);
 	
 	cout << "End Selection" << endl;
