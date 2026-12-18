@@ -1086,118 +1086,127 @@ int main () {
 			
 		} while (invalidInput);
 		
-		// Check whether the user has specified a minimum budget instead of entering 'X'
-		if (toUppercase(temp.strInput) != "X") {
-			
+		if (toUppercase (temp.strInput) != "X") {
 			// Store the minimum budget according to the selected rental type
 			if (rentalType == 1)
 				filterMinHourlyRate = temp.doubleInput;
 			else
 				filterMinDailyRate = temp.doubleInput;
-			
-			// Reset temporary input variables before collecting the maximum budget
-			resetTemp(temp);
-			
-			// Reset the input validation flag
-			invalidInput = false;
-			
-			// Get and validate the user's maximum rental budget
-			do {
-				// Clear the previous input line if the previous input was invalid
-				if (invalidInput) {
-					clearPreviousLine();
-				}
-				
-				// Display the appropriate maximum budget prompt based on the rental type
-				if (rentalType == 1)
-					cout << "   Maximum Hourly Budget (RM): ";
-				else
-					cout << "   Maximum Daily Budget (RM): ";
-				
-				// Get the user's maximum budget
-				getline(cin, temp.strInput);
-				
-				// Check whether the user has entered 'X' to indicate no specific maximum budget
-				if (toUppercase(temp.strInput) != "X") {
-					
-					// Check whether the input is a valid decimal number
-					if (!isDouble(temp.strInput)) {
-						invalidInput = true;
-					} else {
-						// Convert the input string into a double value
-						temp.doubleInput = stringToDouble(temp.strInput);
-						
-						// Validate the maximum budget against the selected rental type's rate range
-						if (rentalType == 1) {
-							// Ensure the maximum hourly budget is not below the minimum
-                   			// and does not exceed the highest available hourly rate
-							invalidInput = (temp.doubleInput < filterMinHourlyRate ||
-											temp.doubleInput > maxHourlyRate);
-							
-						} else if (rentalType == 2) {
-							// Ensure the maximum daily budget is not below the minimum
-                    		// and does not exceed the highest available daily rate
-							invalidInput = (temp.doubleInput < filterMinDailyRate ||
-											temp.doubleInput > maxDailyRate);
-						
-						}
-					}
-					
-				} else {
-					// Accept 'X' to indicate that the user has no specific maximum budget
-					invalidInput = false;
-				}
-			
-			} while (invalidInput);
-			
-			// Assign the maximum budget based on the user's input
-			if (toUppercase(temp.strInput) == "X") {
-				
-				// Use the highest available rate when no maximum budget is specified
-				if (rentalType == 1)
-					filterMaxHourlyRate = maxHourlyRate;
-				else
-					filterMaxDailyRate = maxDailyRate;
-				
-			} else {
-				
-				// Store the specified maximum budget according to the rental type
-				if (rentalType == 1)
-					filterMaxHourlyRate = temp.doubleInput;
-				else
-					filterMaxDailyRate = temp.doubleInput;
-			
+		} else {
+			clearPreviousLine();
+			// Store the minimum budget according to the selected rental type
+			if (rentalType == 1) {
+				filterMinHourlyRate = minHourlyRate;
+				cout << "   Minimum Hourly Budget (RM): " << filterMinHourlyRate << endl;
+			}
+			else {
+				filterMinDailyRate = minDailyRate;
+				cout << "   Minimum Daily Budget (RM): " << filterMinDailyRate << endl;
+			}
+		}
+		
+		// Reset temporary input variables before collecting the maximum budget
+		resetTemp(temp);
+		
+		// Reset the input validation flag
+		invalidInput = false;
+		
+		// Get and validate the user's maximum rental budget
+		do {
+			// Clear the previous input line if the previous input was invalid
+			if (invalidInput) {
+				clearPreviousLine();
 			}
 			
-			// Check whether the minimum and maximum hourly budgets are identical
-			if ((filterMaxHourlyRate == filterMinHourlyRate) && rentalType == 1) {
+			// Display the appropriate maximum budget prompt based on the rental type
+			if (rentalType == 1)
+				cout << "   Maximum Hourly Budget (RM): ";
+			else
+				cout << "   Maximum Daily Budget (RM): ";
+			
+			// Get the user's maximum budget
+			getline(cin, temp.strInput);
+			
+			// Check whether the user has entered 'X' to indicate no specific maximum budget
+			if (toUppercase(temp.strInput) != "X") {
 				
-				// Clear the previous two lines and display a single hourly budget value
-				clearPreviousLine(2);
+				// Check whether the input is a valid decimal number
+				if (!isDouble(temp.strInput)) {
+					invalidInput = true;
+				} else {
+					// Convert the input string into a double value
+					temp.doubleInput = stringToDouble(temp.strInput);
+					
+					// Validate the maximum budget against the selected rental type's rate range
+					if (rentalType == 1) {
+						// Ensure the maximum hourly budget is not below the minimum
+               			// and does not exceed the highest available hourly rate
+						invalidInput = (temp.doubleInput < filterMinHourlyRate ||
+										temp.doubleInput > maxHourlyRate);
+						
+					} else if (rentalType == 2) {
+						// Ensure the maximum daily budget is not below the minimum
+                		// and does not exceed the highest available daily rate
+						invalidInput = (temp.doubleInput < filterMinDailyRate ||
+										temp.doubleInput > maxDailyRate);
+					
+					}
+				}
+				
+			} else {
+				// Accept 'X' to indicate that the user has no specific maximum budget
+				invalidInput = false;
+			}
+		
+		} while (invalidInput);
+		
+		// Assign the maximum budget based on the user's input
+		if (toUppercase(temp.strInput) == "X") {
+			
+			// Use the highest available rate when no maximum budget is specified
+			if (rentalType == 1)
+				filterMaxHourlyRate = maxHourlyRate;
+			else
+				filterMaxDailyRate = maxDailyRate;
+			
+		} else {
+			
+			// Store the specified maximum budget according to the rental type
+			if (rentalType == 1)
+				filterMaxHourlyRate = temp.doubleInput;
+			else
+				filterMaxDailyRate = temp.doubleInput;
+		
+		}
+		
+		// Check whether the minimum and maximum hourly budgets are identical
+		if ((filterMaxHourlyRate == filterMinHourlyRate) && rentalType == 1) {
+			
+			// Clear the previous two lines and display a single hourly budget value
+			clearPreviousLine(2);
+			cout << "   Maximum Hourly Budget (RM): "
+				 << filterMaxHourlyRate << endl;
+		
+		// Check whether the minimum and maximum daily budgets are identical
+		} else if (filterMaxDailyRate == filterMinDailyRate && rentalType == 2) {
+			
+			// Clear the previous two lines and display a single daily budget value
+			clearPreviousLine(2);
+			cout << "   Maximum Daily Budget (RM): "
+				 << filterMaxDailyRate << endl;
+		
+		// Check whether the user entered 'X' for the maximum budget
+		} else if (toUppercase(temp.strInput) == "X") {
+			
+			// Display the maximum budget using the highest available rate
+			if (rentalType == 1) {
+				clearPreviousLine();
 				cout << "   Maximum Hourly Budget (RM): "
 					 << filterMaxHourlyRate << endl;
-			
-			// Check whether the minimum and maximum daily budgets are identical
-			} else if (filterMaxDailyRate == filterMinDailyRate && rentalType == 2) {
-				
-				// Clear the previous two lines and display a single daily budget value
-				clearPreviousLine(2);
+			} else {
+				clearPreviousLine();
 				cout << "   Maximum Daily Budget (RM): "
 					 << filterMaxDailyRate << endl;
-			
-			// Check whether the user entered 'X' for the maximum budget
-			} else if (toUppercase(temp.strInput) == "X") {
-				
-				// Display the maximum budget using the highest available rate
-				if (rentalType == 1) {
-					clearPreviousLine();
-					cout << "   Maximum Hourly Budget (RM): "
-						 << filterMaxHourlyRate << endl;
-				} else {
-					clearPreviousLine();
-					cout << "   Maximum Daily Budget (RM): "
-						 << filterMaxDailyRate << endl;
-				}
 			}
 		}
 		
