@@ -1,9 +1,28 @@
 #include <iostream>
-#include <cmath>
-#include <iomanip>
 #include <string>
+#include <iomanip>
+#include <cmath>
+#include <cstdlib>
 
 using namespace std;
+
+// ============================================================
+//                    TERMINAL FORMATTING
+// ============================================================
+
+#define RESET "\e[0m"
+
+// Color code
+#define RED "\e[0;31m"
+#define BLUE "\e[0;34m"
+
+// Format code
+#define BOLD "\e[1m"
+#define UNDERLINE "\e[4m"
+
+// ============================================================
+//                    STRUCTURE DECLARATION
+// ============================================================
 
 // Car information
 struct Car {
@@ -17,6 +36,93 @@ struct Car {
 	double dailyRate;
 	double hourlyRate;
 };
+
+// Vehicle information
+struct Vehicle {
+	int id;
+	int carId;
+	string plateNumber;
+	string status;
+};
+
+// IC Number information
+struct IC {
+	string icNumber;
+	int year;
+	int month;
+	int day;
+	string birthState;
+	bool isMalaysian;
+	string gender;
+	bool valid;
+};
+
+// User information
+struct User {
+	string fullName;
+	string phoneNumber;
+	IC ic;
+	string licenseClass;
+	int carID;
+	int vehicleID;
+};
+
+// State code information (Used in extractICNumber() function)
+struct stateCode {
+	string state;
+	string code[5];
+};
+
+// Structure to temporarily store user inputs in different data types
+struct TEMP {
+	string strInput;
+	int intInput;
+	double doubleInput;
+};
+
+// ============================================================
+//                     FUNCTION PROTOTYPES
+// ============================================================
+
+void displayMainTitle ();				// Display the main program title
+void displayRule();						// Display a horizontal divider or rule
+void displayVehicleCategory ();			// Display available vehicle categories
+
+void clear ();							// Clear the console screen
+void pause ();							// Pause program execution
+void clearPreviousLine(int loop = 1);	// Clear previous console line(s)
+
+string toLowercase (string text);		// Convert string to lowercase
+string toUppercase (string text);		// Convert string to uppercase
+
+bool isInt (string input);					// Check whether input is a valid integer
+bool isDouble (string input);				// Check whether input is a valid double
+bool isName(string name);					// Validate a person's name
+bool isPhoneNumber (string phoneNumber);	// Validate a phone number
+bool isLeapYear (int year);					// Check whether a year is a leap year
+
+IC extractICNumber (string ic);				// Extract information from an IC number
+
+bool isConfirmed (string confirmation, bool wantAnswer = false); // Validate confirmation input
+bool confirmation(string category, string input); // Confirm a selected category or input
+string vehiclePick ();						// Display vehicle categories, validate selection, and return the selected category
+
+int stringToInt (string input);				// Convert string to integer
+double stringToDouble (string input);		// Convert string to double
+
+void findMinMax (string category, string licenseClass, int &minSeat, int &maxSeat,
+				 double &minHourlyRate, double &maxHourlyRate,
+				 double &minDailyRate, double &maxDailyRate); // Find minimum and maximum vehicle specifications and rental rates
+
+void resetTemp (TEMP &temp);				// Reset all members of the TEMP structure
+void sort (int (&filterId)[35], bool ascending, int rentalType); // Sort filtered vehicle IDs by hourly or daily rental rate in ascending or descending order
+int selectVehicle(int rentalType, string licenseClass, string category,
+					int minSeat, int maxSeat,
+					double minBudget, double maxBudget);
+
+// ============================================================
+//               ARRAY OF STRUCTURE DECLARATION
+// ============================================================
 
 // Create an array of structure for cars
 Car cars[35] = {
@@ -57,6 +163,1003 @@ Car cars[35] = {
 	{35, "Nissan Urvan", "Van", "Manual", 14, 2, "Diesel", 550.00, 68.75}						// 35 5
 };
 
+// Create an array of structure for vehicles
+Vehicle vehicles[100] = {
+	// Perodua Axia (carID: 0)
+    {1, 0, "BNA 1023", "Available"},
+    {2, 0, "VCA 2145", "Available"},
+    {3, 0, "BNB 3261", "Available"},
+    {4, 0, "AQA 4389", "Available"},
+    {5, 0, "BNC 5497", "Available"},
+    
+    // Perodua Bezza (carID: 1)
+    {6, 1, "VCB 1826", "Available"},
+    {7, 1, "BND 2941", "Available"},
+    {8, 1, "JQA 3759", "Available"},
+    {9, 1, "BNE 4862", "Available"},
+    
+    // Proton Saga (carID: 2)
+    {10, 2, "BNF 1572", "Available"},
+    {11, 2, "VCC 2638", "Available"},
+    {12, 2, "BNG 3741", "Available"},
+    {13, 2, "ARA 4856", "Available"},
+    {14, 2, "BNH 5963", "Available"},
+
+    // Proton Saga 1.3 Standard MT (carID: 3)
+    {15, 3, "BNA 6172", "Available"},
+    {16, 3, "VCD 7284", "Available"},
+    {17, 3, "BNB 8391", "Available"},
+
+    // Perodua Myvi (carID: 4)
+    {18, 4, "BNC 1428", "Available"},
+    {19, 4, "VCE 2539", "Available"},
+    {20, 4, "BND 3641", "Available"},
+    {21, 4, "ARA 4752", "Available"},
+    {22, 4, "BNE 5863", "Available"},
+    {23, 4, "JQB 6974", "Available"},
+    {24, 4, "BNF 8195", "Available"},
+
+    // Proton Persona (carID: 5)
+    {25, 5, "BNG 9216", "Available"},
+    {26, 5, "VCF 1375", "Available"},
+    {27, 5, "BNH 2486", "Available"},
+    {28, 5, "ARA 3597", "Available"},
+
+    // Proton Iriz (carID: 6)
+    {29, 6, "BNA 4618", "Available"},
+    {30, 6, "VCG 5729", "Available"},
+    {31, 6, "BNB 6831", "Available"},
+
+    // Toyota Vios (carID: 7)
+    {32, 7, "BNC 7142", "Available"},
+    {33, 7, "VCH 8253", "Available"},
+    {34, 7, "BND 9364", "Available"},
+    {35, 7, "JQC 1476", "Available"},
+
+    // Honda City (carID: 8)
+    {36, 8, "BNE 2581", "Available"},
+    {37, 8, "VCI 3692", "Available"},
+    {38, 8, "BNF 4713", "Available"},
+    {39, 8, "ARA 5824", "Available"},
+    
+    // Honda Civic (carID: 9)
+    {40, 9, "BNG 1234", "Available"},
+    {41, 9, "VCK 2345", "Available"},
+    {42, 9, "JQD 3456", "Available"},
+    
+    // Proton S70 (carID: 10)
+    {43, 10, "BNH 4682", "Available"},
+	{44, 10, "VCL 5793", "Available"},
+	{45, 10, "JQE 6814", "Available"},
+	
+	// Toyota Camry (carID: 11)
+	{46, 11, "BNI 7258", "Available"},
+	
+	// Nissan Almera (carID: 12)
+	{47, 12, "BNO 8361", "Available"},
+	{48, 12, "VCM 9472", "Available"},
+	{49, 12, "JQF 1583", "Available"},
+	
+	// Honda Accord (carID: 13)
+	{50, 13, "BNP 2694", "Available"},
+	
+	// Mercedes-Benz E-Class (carID: 14)
+	{51, 14, "BNQ 3715", "Available"},
+	
+	// Perodua Ativa (carID: 15)
+	{52, 15, "BNR 4826", "Available"},
+	{53, 15, "VCN 5937", "Available"},
+	{54, 15, "AQA 6148", "Available"},
+	{55, 15, "JQG 7259", "Available"},
+	
+	// Perodua Aruz (carID: 16)
+	{56, 16, "BNS 8371", "Available"},
+	{57, 16, "VCP 9482", "Available"},
+	{58, 16, "JQH 1593", "Available"},
+	
+	// Proton X50 (carID: 17)
+	{59, 17, "BNT 2614", "Available"},
+	{60, 17, "VCQ 3725", "Available"},
+	{61, 17, "ARA 4836", "Available"},
+	{62, 17, "JQI 5947", "Available"},
+	
+	// Proton X70 (carID: 18)
+	{63, 18, "BNU 6158", "Available"},
+	{64, 18, "VCR 7269", "Available"},
+	{65, 18, "JQJ 8371", "Available"},
+	
+	// Proton X90 (carID: 19)
+	{66, 19, "BNV 9482", "Available"},
+	
+	// Honda CR-V (carID: 20)
+	{67, 20, "BNW 1594", "Available"},
+	{68, 20, "VCS 2615", "Available"},
+	{69, 20, "JQK 3726", "Available"},
+	
+	// Honda HR-V (carID: 21)
+	{70, 21, "BNX 4837", "Available"},
+	{71, 21, "VCT 5948", "Available"},
+	{72, 21, "JQL 6159", "Available"},
+	
+	// Toyota Corolla Cross (carID: 22)
+	{73, 22, "BNY 7261", "Available"},
+	{74, 22, "VCU 8372", "Available"},
+	{75, 22, "JQM 9483", "Available"},
+	
+	// Toyota Fortuner (carID: 23)
+	{76, 23, "BNZ 1596", "Available"},
+	
+	// Toyota Hilux Automatic (carID: 24)
+	{77, 24, "BOA 2617", "Available"},
+	{78, 24, "VCV 3728", "Available"},
+	{79, 24, "JQN 4839", "Available"},
+	
+	// Toyota Hilux Manual (carID: 25)
+	{80, 25, "BOB 5941", "Available"},
+	{81, 25, "VCW 6152", "Available"},
+	
+	// Perodua Alza (carID: 26)
+	{82, 26, "BOC 7263", "Available"},
+	{83, 26, "VCX 8374", "Available"},
+	{84, 26, "AQA 9485", "Available"},
+	{85, 26, "JQO 1596", "Available"},
+	
+	// Toyota Innova (carID: 27)
+	{86, 27, "BOD 2618", "Available"},
+	{87, 27, "VCY 3729", "Available"},
+	{88, 27, "JQP 4831", "Available"},
+	
+	// Hyundai Starex (carID: 28)
+	{89, 28, "BOE 5942", "Available"},
+	{90, 28, "VCZ 6153", "Available"},
+	
+	// Hyundai Staria (carID: 29)
+	{91, 29, "BOF 7264", "Available"},
+	{92, 29, "VDA 8375", "Available"},
+	
+	// Toyota Alphard (carID: 30)
+	{93, 30, "BOH 9486", "Available"},
+	
+	// Toyota Vellfire (carID: 31)
+	{94, 31, "BOI 1597", "Available"},
+	
+	// Kia Pregio (carID: 32)
+	{95, 32, "BOJ 2619", "Available"},
+	
+	// Toyota Hiace (carID: 33)
+	{96, 33, "BOK 3721", "Available"},
+	{97, 33, "VDB 4832", "Available"},
+	{98, 33, "JQR 5943", "Available"},
+	
+	// Nissan Urvan (carID: 34)
+	{99, 34, "BOL 6154", "Available"},
+	{100, 34, "VDC 7265", "Available"}
+};
+
+int main () {
+	int id;
+	id = selectVehicle(2, "D", "All", 5, 10, 100, 200);
+	clear();
+	cout << id;
+	return 0;
+}
+
+// ============================================================
+//                    USER-DEFINED FUNCTIONS
+// ============================================================
+
+// ===================== DISPLAY FUNCTION =====================
+
+// Function to display title
+void displayMainTitle () {
+	cout << "\t\t==============================================================================" << endl;
+	cout << "\t\t _____           _____ ______   _____             _____            _        _ " << endl;
+	cout << "\t\t|  __ \\   /\\    / ____|___  /  / ____|           |  __ \\          | |      | |" << endl;
+	cout << "\t\t| |  | | /  \\  | (___    / /  | |     __ _ _ __  | |__) |___ _ __ | |_ __ _| |" << endl;
+	cout << "\t\t| |  | |/ /\\ \\  \\___ \\  / /   | |    / _` | '__| |  _  // _ \\ '_ \\| __/ _` | |" << endl;
+	cout << "\t\t| |__| / ____ \\ ____) |/ /__  | |___| (_| | |    | | \\ \\  __/ | | | || (_| | |" << endl;
+	cout << "\t\t|_____/_/    \\_\\_____//_____|  \\_____\\__,_|_|    |_|  \\_\\___|_| |_|\\__\\__,_|_|" << endl;
+	cout << "\n\t\t==============================================================================" << endl;
+}
+
+// Function to display rule and regulation
+void displayRule () {
+	cout << BOLD UNDERLINE "\nRental Rules & Regulations" RESET<< endl;
+	cout << "Please read and understand the following rules before proceeding with your car rental." << endl;
+	
+	cout << "\n1. Customer Eligibility" << endl;
+	cout << "   - Rental services are exclusively available to Malaysian citizens." << endl;
+	cout << "   - Customers must provide a valid Malaysian Identity Card (MyKad) for verification." << endl;
+	cout << "   - Foreign identification documents, including foreign identity cards and passports, are not accepted." << endl;
+	cout << "   - Customers must possess a valid Malaysian driving license." << endl;
+	cout << "   - All personal information provided must be accurate and verifiable." << endl;
+	
+	cout << "\n2. Booking & Payment" << endl;
+	cout << "   - Customers must provide accurate personal information when making a booking." << endl;
+	cout << "   - Rental bookings are subject to vehicle availability." << endl;
+	cout << "   - Payment and security deposit requirements must be fulfilled before vehicle collection." << endl;
+	
+	cout << "\n3. Vehicle Collection" << endl;
+	cout << "   - Customers must inspect the vehicle before accepting it." << endl;
+	cout << "   - Any existing damage must be reported before driving away." << endl;
+	cout << "   - Customers must collect the vehicle at the agreed date, time and location." << endl;
+	
+	cout << "\n4. During the Rental Period" << endl;
+	cout << "   - Only authorised drivers may operate the rented vehicle." << endl;
+	cout << "   - Late returns may incur additional charges." << endl;
+	cout << "   - Vehicles must be returned in acceptable condition." << endl;
+	cout << "   - Any accidents, damage or mechanical problems must be reported immediately." << endl;
+	
+	cout << "\n5. Vehicle Return" << endl;
+	cout << "   - Vehicles must be returned on the agreed date, time and location." << endl;
+	cout << "   - Late returns may incur additional charges." << endl;
+	cout << "   - Vehicles must be returned in acceptable condition." << endl;
+	
+	cout << "\n6. Damage & Responsibility" << endl;
+	cout << "   - Customers are responsible for damage caused by negligence or misuse, subject to the rental agreement." << endl;
+	cout << "   - Customers must immediately inform the company if the vehicle is involved in an accident." << endl;
+	cout << "   - Customers must not attempt unauthorised repairs." << endl;
+	
+	cout << "\n7. Cancellation & Refund" << endl;
+	cout << "   - Cancellation and refund requests are subject to the company's cancellation policy." << endl;
+	cout << "   - Any applicable charges will be communicated to the customer." << endl;
+	
+	cout << BOLD "\nBy proceeding with a booking, customers acknowledge that they have read and agreed to the rental rules and regulations." RESET << endl;
+}
+
+void displayVehicleCategory () {
+	cout << BOLD "\n\t\t                               " UNDERLINE "Vehicle Category" RESET << endl;
+	cout << "Please select your preferred vehicle category." << endl;
+	cout << "\n[1] HATCHBACK";
+	cout << "\n    Compact and economical vehicles, ideal for city driving,";
+	cout << "\n    small families and easy parking." << endl;
+	
+	cout << "\n[2] SEDAN";
+	cout << "\n    Comfortable vehicles with separate boot space, suitable";
+	cout << "\n    for daily commuting and longer journeys." << endl;
+	
+	cout << "\n[3] SUV";
+	cout << "\n    Spacious vehicles with higher driving positions, suitable";
+	cout << "\n    for families and road trips." << endl;
+	
+	cout << "\n[4] MPV";
+	cout << "\n    Multi-purpose vehicles offering additional seating and";
+	cout << "\n    flexible cabin space for larger families." << endl;
+	
+	cout << "\n[5] PREMIUM MPV";
+	cout << "\n    Luxury vehicles featuring enhanced comfort and spacious";
+	cout << "\n    interiors, ideal for executive and family travel." << endl;
+	
+	cout << "\n[6] PICKUP / 4WD";
+	cout << "\n    Practical vehicles designed for transporting goods,";
+	cout << "\n    outdoor activities and challenging terrain." << endl;
+	
+	cout << "\n[7] VAN";
+	cout << "\n    High-capacity vehicles designed for group transportation";
+	cout << "\n    and larger luggage requirements." << endl;
+	
+	cout << "\n[0] View All Categories" << endl;
+}
+
+// ============================================================
+//                      PROCESSING FUNCTION 
+// ============================================================
+
+// Function to clear all displayed content from the terminal
+void clear () {
+	
+	// Execute the Windows command to clear the console screen
+	system("cls");
+}
+
+// Function to pause program execution until the user responds
+void pause () {
+	
+	// Execute the system pause command to wait for user input
+	system("pause");
+}
+
+// Function to clear the previous lines displayed in the console
+void clearPreviousLine(int loop) {
+	
+	// Repeat the clearing process based on the specified number of lines
+	for (int i = 0; i < loop; i++) {
+		
+		// Move the terminal cursor up by one line without changing its column position
+		cout << "\033[1A";
+		
+		// Clear the entire current line without moving the cursor
+    	cout << "\033[2K";
+	}
+}
+
+// Loop through each character in the input string
+string toLowercase (string text) {
+	
+	// Check whether the character is an uppercase alphabet (A-Z)
+	for (int i = 0; i < text.length(); i++) {
+		
+		// Convert the uppercase character to lowercase using ASCII values
+        // The ASCII value of a lowercase letter is 32 greater than its uppercase equivalent
+        // Example: 'A' (65) + 32 = 'a' (97)
+		if (text[i] >= 'A' && text[i] <= 'Z') {
+			text[i] = text[i] + 32;
+		}
+	}
+	
+	// Return the converted string
+	return text;
+}
+
+// Function to convert all lowercase letters in a string to uppercase
+string toUppercase (string text) {
+	
+	// Loop through each character in the input string
+	for (int i = 0; i < text.length(); i++) {
+		
+		// Check whether the character is a lowercase alphabet (a-z)
+		if (text[i] >= 'a' && text[i] <= 'z') {
+			
+			// Convert the lowercase character to uppercase using ASCII values
+            // The ASCII value of a lowercase letter is 32 greater than its uppercase equivalent
+            // Example: 'a' (97) - 32 = 'A' (65)
+			text[i] = text[i] - 32;
+		}
+	}
+	
+	// Return the converted string
+	return text;
+}
+
+// Function to validate whether a string contains only integer digits
+bool isInt (string input) {
+	
+	// Get the total number of characters in the input string
+	int length = input.length();
+	
+	// Check each character in the input string
+	for (int i = 0; i < length; i++) {
+		
+		// Reject the input if the character is not a numeric digit (0-9)
+		if (input[i] < '0' || input[i] > '9') {
+			return false;
+		}
+	}
+	
+	// Return true if all characters are numeric digits
+	return true;
+}
+
+// Function to validate whether a string contains a valid decimal number format
+bool isDouble (string input) {
+	
+	// Get the total number of characters in the input string
+	int length = input.length();
+	
+	// Initialise a counter to track the number of decimal points
+	int countPoint = 0;
+	
+	// Check each character in the input string
+	for (int i = 0; i < length; i++) {
+		
+		// Check whether the current character is not a numeric digit (0-9)
+		if (input[i] < '0' || input[i] > '9') {
+			
+			// Count the decimal point if the character is a dot
+			if (input[i] == '.') {
+				countPoint++;
+			} else {
+				// Reject the input if it contains an unsupported character
+				return false;
+			}
+		}
+	}
+	
+	// Reject input containing only a decimal point
+	if (countPoint == 1 && length == 1) {
+	    return false;
+	}
+	
+	// Reject the input if more than one decimal point is present
+	if (countPoint > 1) {
+		return false;
+	} else {
+		// Accept the input if it contains only digits and at most one decimal point
+		return true;
+	}
+}
+
+// Function to validate whether the input contains an acceptable name format
+bool isName (string name) {
+	
+	// Initialise the flag to indicate whether at least one letter is present
+	bool hasLetter = false;
+
+	// Reject the name if it exceeds the maximum allowed length of 100 characters
+	if (name.length() > 100) {
+		return false;
+	}
+	// Check each character in the name
+    // Allowed characters: A-Z, blank spaces, hyphens (-), apostrophes ('), and @
+	for (int i = 0; i < name.length(); i++) {
+		
+		// Check whether the character is an uppercase alphabet letter
+		if ((name[i] >= 'A') && (name[i] <= 'Z')) {
+			hasLetter = true;
+			
+		// Allow blank spaces, hyphens, apostrophes, and the @ symbol
+		} else if ((name[i] == ' ') || (name[i] == '-') || (name[i] == '\'') || (name[i] == '@')) {
+			continue;
+		
+		// Reject the name if it contains an unsupported character
+		} else {
+			return false;
+		}
+	}
+	
+	// Return true only if at least one uppercase letter is present
+	return hasLetter;
+}
+
+// Function to validate the format of a Malaysian phone number
+bool isPhoneNumber (string phoneNumber) {
+	
+	// Get the total number of characters in the phone number
+	int length = phoneNumber.length();
+	
+	// Validate the phone number length (must contain 10 or 11 digits)
+	if ((length >= 10) && (length <= 11)) {
+		
+		// Check each character after the first two digits
+        // Return false if any character is not a numeric digit
+		for (int i = 2; i < length; i++) {
+			if (phoneNumber[i] >= '0' && phoneNumber[i] <= '9') {
+				continue;
+			} else {
+				return false;
+			}
+		}
+		
+		// Check the required length based on the third digit
+        // Numbers starting with 011 or 015 must contain 11 digits
+		if (phoneNumber[2] == '1' || phoneNumber[2] == '5') {
+			if (length != 11) {
+				return false;
+			}
+		} else {
+			// Other supported prefixes must contain 10 digits
+			if (length != 10) {
+				return false;
+			}
+		}
+	} else {
+		// Reject the phone number if its length is outside the accepted range
+		return false;
+	}
+	
+	// Return true if all format checks are passed
+	return true;
+}
+
+// Function to determine whether a given year is a leap year
+bool isLeapYear (int year) {
+	
+	// Check whether the year is divisible by 4
+	if (year % 4 == 0) {
+		
+		// Check whether the year is a century year (divisible by 100)
+		if (year % 100 == 0) {
+			
+			// A century year is a leap year only if it is divisible by 400
+			if (year % 400 == 0) {
+				return true;
+			} else {
+				// Return false if the century year is not divisible by 400
+				return false;
+			}
+		} else {
+			// A non-century year divisible by 4 is a leap year
+			return true;
+		}
+	} else {
+		// A year not divisible by 4 is not a leap year
+		return false;
+	}
+}
+
+// Function to extract and process personal information from Malaysian IC number
+IC extractICNumber (string ic) {
+	
+	IC data;
+	
+	// Store the original IC number
+	data.icNumber = ic;
+	
+	// Determine whether the extracted birth year is a leap year
+	bool leapYear;
+	
+	// Validate IC number length (must contain exactly 12 digits)
+	if (ic.length() != 12) {
+		
+		// Mark the IC number as invalid and return the result immediately
+		data.valid = false;
+		return data;
+	}
+	
+	// Validate that all characters in the IC number are numeric digits (0–9)
+	for (int i = 0; i < ic.length(); i++) {
+		
+		// Reject the IC number if any character is not a digit
+		if ((ic[i] < '0') || (ic[i] > '9')) {
+			
+			// Mark the IC number as invalid and terminate the function
+			data.valid = false;
+			return data;
+		}
+	}
+	
+	// Extract the first two digits of the IC number as the birth year (YY)
+	int year = ((ic[0] - 48) * 10) + (ic[1] - 48);
+	
+	// Determine the century of birth based on the first digit of the IC number
+	if ((ic[0] == '0') || (ic[0] == '1')) {
+		
+		// Assign the 2000s century to the extracted birth year
+		year += 2000;
+		
+	} else {
+		
+		// Assign the 1900s century to the extracted birth year
+		year += 1900;
+	}
+	
+	// Store the extracted birth year in the IC structure
+	data.year = year;
+	
+	// Extract the birth month from the 3rd and 4th digits of the IC number
+	int month = ((ic[2] - 48) * 10) + (ic[3] - 48);
+	
+	// Validate the birth month (must be between 1 and 12)
+	if ((month < 1) || (month > 12)) {
+		
+		// Mark the IC number as invalid and terminate the function
+		data.valid = false;
+		return data;
+	}
+	
+	// Store the validated birth month in the IC structure
+	data.month = month;
+	
+	// Store the number of days in each month for leap and non-leap years
+	// Row 0 represents a non-leap year; Row 1 represents a leap year
+	int monthDay[2][12] = {
+		// Days in each month for a non-leap year
+		{31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31},
+		
+		// Days in each month for a leap year
+		{31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}
+	};
+	
+	// Extract the birth day from the 5th and 6th digits of the IC number
+	int day = ((ic[4] - 48) * 10) + (ic[5] - 48);
+	
+	// Determine whether the extracted birth year is a leap year
+	leapYear = isLeapYear(year);
+	
+	// Validate the birth day based on the number of days in the selected month
+	if ((day < 1) || (day > monthDay[leapYear][month - 1])) {
+		
+		// Mark the IC number as invalid and terminate the function
+		data.valid = false;
+		return data;
+	}
+	
+	// Store the validated birth day in the IC structure
+	data.day = day;
+	
+	// Extract the birthplace code from the 7th and 8th digits of the IC number
+	string codeState = ic.substr(6, 2);
+	
+	// Declare variables for state and country code identification
+	string state;
+	
+	// Store the number of entries in the respective code lists
+	int size;
+	int stateListSize;
+	int countryListSize;
+	
+	// Initialise the search flag to indicate that no matching code has been found
+	bool found = false;
+	
+	// State Code Lookup Table
+	// Stores Malaysian states and their corresponding IC birthplace codes
+	stateCode code[] = {
+		{"Johor", {"01", "21", "22", "23", "24"}},
+		{"Kedah", {"02", "25", "26", "27"}},
+		{"Kelantan", {"03", "28", "29"}},
+		{"Melaka", {"04", "30"}},
+		{"Negeri Sembilan", {"05", "31", "59"}},
+		{"Pahang", {"06", "32", "33"}},
+		{"Pulau Pinang", {"07", "34", "35"}},
+		{"Perak", {"08", "36", "37", "38", "39"}},
+		{"Perlis", {"09", "40"}},
+		{"Selangor", {"10", "41", "42", "43", "44"}},
+		{"Terengganu", {"11", "45", "46"}},
+		{"Sabah", {"12", "47", "48", "49"}},
+		{"Sarawak", {"13", "50", "51", "52", "53"}},
+		{"Wilayah Persekutuan (Kuala Lumpur)", {"14", "54", "55", "56", "57"}},
+		{"Wilayah Persekutuan (Labuan)", {"15", "58"}},
+		{"Wilayah Persekutuan (Putrajaya)", {"16"}}
+	};
+	
+	// One-Dimensional Array Declaration for Country Codes
+	// Stores IC codes associated with countries outside Malaysia
+	string countryCode[] = {
+		"60", "61", "62", "63", "64", "65", "66", "67", "68",
+		"71", "72", "74", "75", "76", "77", "78", "79",
+		"82", "83", "84", "85", "86", "87", "88", "89",
+		"90", "91", "92", "93", "98", "99"
+	};
+	
+	// Calculate the total number of state entries in the state code array
+	stateListSize = sizeof(code) / sizeof(code[0]);
+	
+	// Loop through the state code list until a matching code is found
+	for (int i = 0; i < stateListSize && !found; i++) {
+		
+		// Calculate the number of birthplace codes available for the current state
+		size = sizeof(code[i].code) / sizeof(code[i].code[0]);
+		
+		// Compare the extracted IC birthplace code with the current state's codes
+		for (int j = 0; j < size; j++) {
+			
+			// Check whether the extracted code matches a code in the current state
+			if (codeState == code[i].code[j]) {
+				
+				// Store the matched state name
+				state = code[i].state;
+				
+				// Identify the IC holder as Malaysian
+				data.isMalaysian = true;
+				
+				// Set the flag to indicate that a matching state code has been found
+				found = true;
+				
+				// Exit the inner loop because a match has already been found
+				break;
+			}
+		}
+	}
+	
+	// Calculate the total number of entries in the country code array
+	countryListSize = sizeof(countryCode) / sizeof (countryCode[0]);
+	
+	// If no matching state code is found, check whether the code belongs to a foreign country
+	// Country code reference based on data from the Jabatan Pendaftaran Negara (JPN)
+	for (int i = 0; i < countryListSize && !found; i++) {
+		
+		// Compare the extracted IC birthplace code with each country code
+		if (codeState == countryCode[i]) {
+			
+			// Identify the birthplace as a foreign country
+			state = "Foreign Country";
+			
+			// Identify the IC holder as non-Malaysian
+			data.isMalaysian = false;
+			
+			// Set the flag to indicate that a matching country code has been found
+			found = true;
+			
+			// Exit the loop because a matching code has been found
+			break;
+		}
+	}
+	
+	// Store the identified state or birthplace if a matching code is found
+	if (found) {
+		data.birthState = state;
+	} else {
+		// Mark the IC number as invalid if no matching state or country code is found
+		data.valid = false;
+		
+		// Terminate the function and return the invalid IC data
+		return data;
+	}
+	
+	// Extract the gender code from the last digit of the IC number
+	// Convert the character digit into its corresponding integer value
+	int genderCode = ic[11] - 48;
+	
+	// Determine the gender based on the last digit of the IC number
+	// An even last digit represents female, while an odd last digit represents male
+	if (genderCode % 2 == 0) {
+		data.gender = "Female";
+	} else {
+		data.gender = "Male";
+	}
+	
+	// Mark the IC number as valid after all validation checks are completed
+	data.valid = true;
+	
+	// Return the extracted and validated IC information
+	return data;
+}
+
+// Function to validate Yes/No confirmation input
+// Accepts: "yes", "no", "y", or "n" (case-insensitive)
+// wantAnswer = true  : Check whether the user answered Yes
+// wantAnswer = false : Check whether the input is in a valid Yes/No format
+bool isConfirmed (string confirmation, bool wantAnswer) {
+	
+	// Convert the user's input into lowercase for case-insensitive comparison
+	confirmation = toLowercase(confirmation);
+	
+	// Check whether the input is a valid Yes response
+	if ((confirmation == "yes") || (confirmation == "y"))
+		return true;
+	
+	// If only a Yes response is required, reject all other inputs
+	if (wantAnswer)
+		return false;
+	
+	// Accept No responses when checking the general Yes/No format
+	if ((confirmation == "no") || (confirmation == "n"))
+		return true;
+	
+	// Return false if the input does not match any accepted response
+	return false;
+}
+
+// Function to confirm user input and validate Yes/No response
+bool confirmation(string category, string input) {
+	bool invalidInput = false;
+	string confirm;
+	int count = 0;
+	do {
+		// Display an error message if the previous input was invalid
+		if (invalidInput) {
+			
+			// Clear previous output to keep the console interface organised
+			if (count > 1) {
+				clearPreviousLine(3);
+			} else {
+				clearPreviousLine(2);
+			}
+			cout << RED "Invalid input, please insert the correct input: " BOLD "Yes/No\n" RESET;
+		}
+		
+		// Display the information that requires user confirmation
+		cout << "Are you sure your " << category << " is " UNDERLINE << input << RESET "?\n";
+		
+		// Get confirmation response from the user
+		getline(cin, confirm);
+		
+		invalidInput = true;
+		count++;
+		
+		// Repeat until the user enters a recognised Yes/No response
+	} while (!isConfirmed(confirm));
+	
+	// Return the confirmation result (true for Yes, false for No)
+	return isConfirmed(confirm, true);
+}
+
+// Function to display the vehicle category menu, validate the user's selection,
+// and return the selected vehicle category.
+string vehiclePick () {
+	// Declare local variables
+	int count = 0;
+	bool invalidInput = false;
+	string category;
+	TEMP temp;
+	
+	// Clear the console and display the vehicle category menu
+	clear();
+	displayMainTitle();
+	displayVehicleCategory();
+	
+	cout << "\n\n--------------------------------------------------------------------------------\n\n";
+	
+	// Repeat input process until the user enters a valid option (0-7)
+	do {
+		// Clear the previous input line when retrying
+		if (count > 0) {
+			clearPreviousLine();
+		}
+		
+		 // Display an error message after the first invalid attempt
+		if (count == 1) {
+			cout << RED "Invalid input, please insert the correct format: "
+					BOLD "0 - 7 only\n" RESET;
+		}
+		
+		// Prompt the user to select a vehicle category
+		cout << "Select vehicle category (0-7): ";
+		getline(cin, temp.strInput);
+		
+		// Check whether the input contains a valid integer
+		invalidInput = !isInt(temp.strInput);
+		
+		// Convert the input string into an integer if it is valid
+		if (isInt(temp.strInput)) {
+			temp.intInput = stringToInt(temp.strInput);
+			
+			// Check whether the selected option is within the permitted range
+			if (temp.intInput < 0 || temp.intInput > 7) {
+				invalidInput = true;
+			}
+		}
+		
+		// Increment the counter to track the number of input attempts
+		count++;
+		
+	} while (invalidInput);
+	
+	// Assign the corresponding vehicle category based on the selected option
+	switch (temp.intInput) {
+		case 1:
+			category = "Hatchback";
+			break;
+			
+		case 2:
+			category = "Sedan";
+			break;
+			
+		case 3:
+			category = "SUV";
+			break;
+			
+		case 4:
+			category = "MPV";
+			break;
+			
+		case 5:
+			category = "Premium MPV";
+			break;
+			
+		case 6:
+			category = "Pickup / 4WD";
+			break;
+			
+		case 7:
+			category = "Van";
+			break;
+			
+		default:
+			// Option 0 represents all available vehicle categories
+			category = "All";
+			break;
+	}
+	
+	// Return the selected vehicle category
+	return category;
+}
+
+// Function to convert a string into an integer value
+int stringToInt (string input) {
+	
+	// Get the total number of characters in the input string
+	int length = input.length();
+	
+	// Initialise the variable to store the converted integer value
+	int result = 0;
+	
+	// Convert each character into its corresponding integer value
+	for (int i = 0; i < length; i++) {
+		
+		// Convert the digit character into an integer and multiply it by its positional value
+		result += (input[i] - 48) * (pow(10, length - i - 1));
+	}
+	
+	// Return the converted integer value
+	return result;
+}
+
+// Function to convert a string into a double value
+double stringToDouble (string input) {
+	
+	// Get the total number of characters in the input string
+	int length = input.length();
+	
+	// Initialise the variable to store the converted double value
+	double result = 0;
+	
+	// Declare a variable to store the position of the decimal point
+	int pointId;
+	
+	// Initialise the decimal position counter
+	int count = 1;
+	
+	// Initialise the flag to indicate whether a decimal point is found
+	bool found = false;
+	
+	// Search for the decimal point in the input string
+	for (int i = 0; i < length; i++) {
+		if (input[i] == '.') {
+			
+			// Store the position of the decimal point
+			pointId = i;
+			
+			// Set the flag to indicate that the decimal point is found
+			found = true;
+			break;
+		}
+	}
+	
+	// If no decimal point is found, treat the entire string as an integer
+	if (!found) {
+		pointId = length;
+	}
+	
+	// Convert the integer part of the string into a numerical value
+	for (int i = 0; i < pointId; i++) {
+		
+		// Convert each digit and multiply it by its positional value
+		result += (input[i] - 48) * (pow(10, pointId - i - 1));
+	}
+	
+	// Convert the decimal part of the string into a numerical value
+	for (int i = pointId + 1; i < length; i++) {
+		
+		// Convert each digit and multiply it by its corresponding decimal place value
+		result += (input[i] - 48) * (1/(pow(10, count)));
+		
+		// Move to the next decimal place
+		count++;
+	}
+	
+	// Return the converted double value
+	return result;
+}
+
+// Function to determine the minimum and maximum seat capacity and rental rates
+void findMinMax (string category, string licenseClass, int &minSeat, int &maxSeat,
+				 double &minHourlyRate, double &maxHourlyRate,
+				 double &minDailyRate, double &maxDailyRate) {
+	
+	// Search through all available car models
+	for (int i = 0; i < 35; i++) {
+		
+		// Check whether the current car belongs to the selected category
+		if (cars[i].category == category || category == "All") {
+			
+			// Skip manual transmission vehicles if the user holds a Class DA driving licence
+			if (licenseClass == "DA" && cars[i].transmission == "Manual") {
+				continue;
+			} else {
+				// Determine the minimum passenger capacity
+				if ((minSeat > cars[i].passenger) || (minSeat == 0)) {
+					minSeat = cars[i].passenger;
+				}
+				
+				// Determine the maximum passenger capacity
+				if (maxSeat < cars[i].passenger) {
+					maxSeat = cars[i].passenger;
+				}
+				
+				// Determine the minimum hourly and corresponding daily rental rates
+				if ((minHourlyRate > cars[i].hourlyRate) || (minHourlyRate == 0)) {
+					minHourlyRate = cars[i].hourlyRate;
+					minDailyRate = cars[i].dailyRate;
+				}
+				
+				// Determine the maximum hourly and corresponding daily rental rates
+				if (maxHourlyRate < cars[i].hourlyRate) {
+					maxHourlyRate = cars[i].hourlyRate;
+					maxDailyRate = cars[i].dailyRate;
+				}
+			}
+		}
+	}
+}
+
+// Function to reset all members of the TEMP structure to their default values
+void resetTemp (TEMP &temp) {
+	temp.strInput = "";			// Reset string input to empty
+	temp.intInput = 0;			// Reset integer input to 0
+	temp.doubleInput = 0.0;		// Reset double input to 0.0
+}
+
 // Function to sort the filtered car model IDs based on their rental rates.
 // Sorting can be performed in ascending or descending order.
 // rentalType determines which rate is used:
@@ -84,6 +1187,9 @@ void sort (int (&filterId)[35], bool ascending, int rentalType) {
 	for (int i = 0; i < count; i++) {
 		tempList[i] = filterId[i];
 	}
+	
+	// Determine the number of elements in the temporary array
+	int listLength = sizeof(tempList) / sizeof(tempList[0]);
 	
 	// Sort the vehicle IDs using the Bubble Sort algorithm
 	for (int i = 0; i < count - 1; i++) {
@@ -173,10 +1279,13 @@ void sort (int (&filterId)[35], bool ascending, int rentalType) {
 	}
 }
 
-void selectVehicle(int rentalType, string licenseClass, string category,
+int selectVehicle(int rentalType, string licenseClass, string category,
 					int minSeat, int maxSeat,
 					double minBudget, double maxBudget) {
 	int count = 1;
+	TEMP temp;
+	bool invalidInput = false;
+	int repeat = 0;
 	
 	int filterId[35] = {};
 	int filterSize = 0;
@@ -254,9 +1363,34 @@ void selectVehicle(int rentalType, string licenseClass, string category,
 		cout << "------------------+" << endl;
 	else
 		cout << "-----------------+" << endl;
-}
 
-int main () {
-	selectVehicle(2, "D", "All", 5, 5, 100, 500);
-	return 0;
+	do {
+		if (invalidInput && repeat > 1)
+			clearPreviousLine(2);
+		else if (invalidInput)
+			clearPreviousLine();
+		
+		if (invalidInput) {
+			cout << RED "Invalid input, please insert the correct format: 1 - " << count - 1 << RESET;
+		}
+		
+		cout << endl << "Enter your vehicle number (1 - " << count - 1 << "): ";
+		getline(cin, temp.strInput);
+		
+		if (isInt(temp.strInput)) {
+			temp.intInput = stringToInt(temp.strInput);
+			if (temp.intInput < 1 || temp.intInput > count - 1) {
+				invalidInput = true;
+			} else {
+				invalidInput = false;
+			}
+			
+		} else {
+			invalidInput = true;
+		}
+		
+		repeat++;
+	} while (invalidInput);
+	
+	return filterId[temp.intInput - 1];
 }
