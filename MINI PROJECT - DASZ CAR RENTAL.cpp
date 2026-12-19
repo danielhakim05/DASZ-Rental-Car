@@ -28,17 +28,17 @@ Group Member:
 ====================================================================================
 
 Important Component
-• Appropriate comments (each statement that needs explanations)  
-• Appropriate indentations 
-• Appropriate Variables declarations  
-• Input/Output (cin, cout) 
-• Calculation 
-• I/O Manipulators (setw() or setfill() or setprecision() or etc) 
-• Built-in functions (e.g. pow(x,y), sqrt(x))  
-• User-defined Functions (call by value and call by reference)  
-• Control Structure (If-else)  
-• Loops (e.g. for /while/do..while loop)  
-• Array 
+• Appropriate comments (each statement that needs explanations)  /
+• Appropriate indentations /
+• Appropriate Variables declarations  /
+• Input/Output (cin, cout) /
+• Calculation /
+• I/O Manipulators (setw() or setfill() or setprecision() or etc) /
+• Built-in functions (e.g. pow(x,y), sqrt(x))  /
+• User-defined Functions (call by value and call by reference)  /
+• Control Structure (If-else)  /
+• Loops (e.g. for /while/do..while loop)  /
+• Array /
 
 */
 
@@ -2234,16 +2234,25 @@ void sort (int (&filterId)[35], bool ascending, int rentalType) {
 	}
 }
 
+// Function to display available vehicles based on rental requirements and return the selected car ID
 int selectVehicle(int rentalType, string licenseClass, string category,
 					int minSeat, int maxSeat,
 					double minBudget, double maxBudget) {
-	int count = 1;
 	
+	// Declare and initialise variables for vehicle selection and input validation
+	int count = 1;
+	TEMP temp;
+	bool invalidInput = false;
+	int repeat = 0;
+	
+	// Declare an array to store the IDs of vehicles that match the selected filters
 	int filterId[35] = {};
 	int filterSize = 0;
 	
+	// Set the output format to display rental rates with two decimal places
 	cout << fixed << setprecision(2);
 	
+	// Adjust the passenger capacity range for specific vehicle configurations
 	if (minSeat == maxSeat) {
 		if (minSeat == 6 || minSeat == 9 || minSeat == 11 || minSeat == 13) {
 			minSeat++;
@@ -2255,21 +2264,34 @@ int selectVehicle(int rentalType, string licenseClass, string category,
 		}
 	}
 	
+	// Search through all available car models and filter them based on rental requirements
 	for (int i = 0; i < 35; i++) {
+		
+		// Check the vehicle's passenger capacity and hourly rental rate for hourly rentals
 		if (rentalType == 1) {
 			if (cars[i].passenger >= minSeat && cars[i].passenger <= maxSeat &&
 				cars[i].hourlyRate >= minBudget && cars[i].hourlyRate <= maxBudget) {
+					
+				// Check driving licence eligibility and selected vehicle category
 				if ((licenseClass == "D" || cars[i].transmission != "Manual") &&
 					 (category == cars[i].category || category == "All")) {
+					
+					// Store the ID of the vehicle that meets all selected requirements
 					filterId[filterSize] = cars[i].id;
 					filterSize++;
 				}
 			}
+		
+		// Check the vehicle's passenger capacity and daily rental rate for daily rentals
 		} else {
 			if (cars[i].passenger >= minSeat && cars[i].passenger <= maxSeat &&
 				cars[i].dailyRate >= minBudget && cars[i].dailyRate <= maxBudget) {
+				
+				// Check driving licence eligibility and selected vehicle category
 				if ((licenseClass == "D" || cars[i].transmission != "Manual") &&
 					 (category == cars[i].category || category == "All")) {
+					
+					// Store the ID of the vehicle that meets all selected requirements
 					filterId[filterSize] = cars[i].id;
 					filterSize++;
 				}
@@ -2277,42 +2299,106 @@ int selectVehicle(int rentalType, string licenseClass, string category,
 		}
 	}
 	
+	// Sort the filtered vehicle IDs according to the selected rental rate
 	sort(filterId, true, rentalType);
 	
+	// Display the top border of the vehicle selection table
 	cout << "+----+--------------------------------+-------+---------+--------------+";
 	if (rentalType == 1)
 		cout << "------------------+" << endl;
 	else
 		cout << "-----------------+" << endl;
 	
+	// Display the vehicle table headings
 	cout << "| No | Vehicle Model                  | Seats | Luggage | Transmission |";
 	if (rentalType == 1)
 		cout << " Hourly Rate (RM) |" << endl;
 	else
 		cout << " Daily Rate (RM) |" << endl;
 	
+	// Display the separator below the table headings
 	cout << "+----+--------------------------------+-------+---------+--------------+";
 	if (rentalType == 1)
 		cout << "------------------+" << endl;
 	else
 		cout << "-----------------+" << endl;
 	
+	// Display all filtered vehicles with their specifications and rental rates
 	for (int i = 0; i < filterSize; i++) {
+		
+		// Display the vehicle's selection number
 		cout << "| " << right << setw(2) << count << " |";
+		
+		// Display the vehicle model name
 		cout << " " << left << setw(30) << cars[filterId[i] - 1].name << " |";
+		
+		// Display the passenger capacity
 		cout << "   " << left << setw(2) << cars[filterId[i] - 1].passenger << "  |";
+		
+		// Display the luggage capacity
 		cout << "    " << cars[filterId[i] - 1].luggage << "    |";
+		
+		// Display the vehicle transmission type
 		cout << " " << left << setw(12) << cars[filterId[i] - 1].transmission << " |";
+		
+		// Display the corresponding hourly or daily rental rate
 		if (rentalType == 1)
 			cout << " " << right << setw(16) << cars[filterId[i] - 1].hourlyRate << " |" << endl;
 		else
 			cout << " " << right << setw(15) << cars[filterId[i] - 1].dailyRate << " |" << endl;
+		
+		// Increment the vehicle selection number
 		count++;
 	}
 	
+	// Display the bottom border of the vehicle selection table
 	cout << "+----+--------------------------------+-------+---------+--------------+";
 	if (rentalType == 1)
 		cout << "------------------+" << endl;
 	else
 		cout << "-----------------+" << endl;
+
+	// Repeat the input process until a valid vehicle number is entered
+	do {
+		
+		// Clear the previous input or error message when necessary
+		if (invalidInput && repeat > 1)
+			clearPreviousLine(2);
+		else if (invalidInput)
+			clearPreviousLine();
+		
+		// Display an error message if the previous input was invalid
+		if (invalidInput) {
+			cout << RED "Invalid input, please insert the correct format: 1 - "
+				 << count - 1 << RESET;
+		}
+		
+		// Prompt the user to select a vehicle from the displayed table
+		cout << endl << "Enter your vehicle number (1 - " << count - 1 << "): ";
+		getline(cin, temp.strInput);
+		
+		// Validate the input to ensure it contains only integer digits
+		if (isInt(temp.strInput)) {
+			
+			// Convert the entered vehicle number from string to integer
+			temp.intInput = stringToInt(temp.strInput);
+			
+			// Check whether the selected number is within the available selection range
+			if (temp.intInput < 1 || temp.intInput > count - 1) {
+				invalidInput = true;
+			} else {
+				invalidInput = false;
+			}
+			
+		} else {
+			// Reject the input if it contains non-numeric characters
+			invalidInput = true;
+		}
+		
+		// Increment the input attempt counter
+		repeat++;
+	} while (invalidInput);
+	
+	// Return the original car ID corresponding to the selected vehicle number
+	return filterId[temp.intInput - 1];
 }
