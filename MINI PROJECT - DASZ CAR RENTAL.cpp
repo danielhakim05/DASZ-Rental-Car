@@ -47,6 +47,15 @@ Important Component
 #include <iomanip>
 #include <cmath>
 #include <cstdlib>
+#include <fstream>
+#include <sstream>
+
+#ifdef _WIN32
+	#include <direct.h>
+#else
+	#include <sys/stat.h>
+	#include <sys/types.h>
+#endif
 
 using namespace std;
 
@@ -65,6 +74,18 @@ using namespace std;
 #define UNDERLINE "\e[4m"
 
 // ============================================================
+//                        CARS CATEGORY
+// ============================================================
+
+#define HATCHBACK "Hatchback"
+#define SEDAN "Sedan"
+#define SUV "SUV"
+#define MPV "MPV"
+#define PREMIUM_MPV "Premium MPV"
+#define PICKUP "Pickup / 4WD"
+#define VAN "Van"
+
+// ============================================================
 //                    STRUCTURE DECLARATION
 // ============================================================
 
@@ -79,6 +100,7 @@ struct Car {
 	string fuel;
 	double dailyRate;
 	double hourlyRate;
+	string status;
 };
 
 // Vehicle information
@@ -154,15 +176,26 @@ string vehiclePick ();						// Display vehicle categories, validate selection, a
 int stringToInt (string input);				// Convert string to integer
 double stringToDouble (string input);		// Convert string to double
 
-void findMinMax (string category, string licenseClass, int &minSeat, int &maxSeat,
+void findMinMax (string category, string licenseClass, string &status,
+				 int &minSeat, int &maxSeat,
 				 double &minHourlyRate, double &maxHourlyRate,
 				 double &minDailyRate, double &maxDailyRate); // Find minimum and maximum vehicle specifications and rental rates
 
 void resetTemp (TEMP &temp);				// Reset all members of the TEMP structure
-void sort (int (&filterId)[35], bool ascending, int rentalType); // Sort filtered vehicle IDs by hourly or daily rental rate in ascending or descending order
+void sort (int (&filterId)[35], bool ascending, int rentalType); // Sort filtered vehicle IDs by hourly or daily rental rate in
+																 // ascending or descending order
+
 int selectVehicle(int rentalType, string licenseClass, string category,
 					int minSeat, int maxSeat,
-					double minBudget, double maxBudget);
+					double minBudget, double maxBudget); // Function prototypes for vehicle selection and file management
+
+// Function prototypes for saving and loading car model information
+void saveCars();
+void loadCars();
+
+// Function prototypes for saving and loading vehicle inventory information
+void saveVehicles();
+void loadVehicles();
 
 // ============================================================
 //               ARRAY OF STRUCTURE DECLARATION
@@ -170,41 +203,41 @@ int selectVehicle(int rentalType, string licenseClass, string category,
 
 // Create an array of structure for cars
 Car cars[35] = {
-	{1, "Perodua Axia", "Hatchback", "Automatic", 5, 2, "Petrol", 130.00, 16.25}, 				// 1
-	{2, "Perodua Bezza", "Sedan", "Automatic", 5, 3, "Petrol", 160.00, 20.00},					// 2
-	{3, "Proton Saga", "Sedan", "Automatic", 5, 3, "Petrol", 160.00, 20.00},					// 3
-	{4, "Proton Saga 1.3 Standard MT", "Sedan", "Manual", 5, 4, "Petrol", 150.00, 18.75},		// 31 1
-	{5, "Perodua Myvi", "Hatchback", "Automatic", 5, 2, "Petrol", 180.00, 22.50},				// 4
-	{6, "Proton Persona", "Sedan", "Automatic", 5, 3, "Petrol", 180.00, 22.50},					// 5
-	{7, "Proton Iriz", "Hatchback", "Automatic", 5, 2, "Petrol", 90.00, 11.25},					// 6
-	{8, "Toyota Vios", "Sedan", "Automatic", 5, 3, "Petrol", 350.00, 43.75},					// 7
-	{9, "Honda City", "Sedan", "Automatic", 5, 3, "Petrol", 350.00, 43.75},						// 8
-	{10, "Honda Civic", "Sedan", "Automatic", 5, 3, "Petrol", 450.00, 56.25},					// 9
-	{11, "Proton S70", "Sedan", "Automatic", 5, 4, "Petrol", 450.00, 56.25},					// 10
-	{12, "Toyota Camry", "Sedan", "Automatic", 5, 3, "Petrol", 600.00, 75.00},					// 11
-	{13, "Nissan Almera", "Sedan", "Automatic", 5, 3, "Petrol", 200.00, 25.00},					// 12
-	{14, "Honda Accord", "Sedan", "Automatic", 5, 4, "Petrol", 400.00, 50.00},					// 13
-	{15, "Mercedes-Benz E-Class", "Luxury Sedan", "Automatic", 5, 4, "Petrol", 950.00, 118.75},	// 14
-	{16, "Perodua Ativa", "SUV", "Automatic", 5, 2, "Petrol", 350.00, 43.75}, 					// 15
-	{17, "Perodua Aruz", "SUV", "Automatic", 7, 2, "Petrol", 350.00, 43.75}, 					// 16
-	{18, "Proton X50", "SUV", "Automatic", 5, 3, "Petrol", 450.00, 56.25},						// 17
-	{19, "Proton X70", "SUV", "Automatic", 5, 4, "Petrol", 500.00, 62.50}, 						// 18
-	{20, "Proton X90", "SUV", "Automatic", 7, 2, "Petrol", 600.00, 75.00},						// 19
-	{21, "Honda CR-V", "SUV", "Automatic", 5, 4, "Petrol", 600.00, 75.00},						// 20
-	{22, "Honda HR-V", "SUV", "Automatic", 5, 3, "Petrol", 450.00, 56.25},						// 21
-	{23, "Toyota Corolla Cross", "SUV", "Automatic", 5, 3, "Petrol", 300.00, 37.50},			// 22
-	{24, "Toyota Fortuner", "SUV", "Automatic", 7, 3, "Petrol", 700.00, 87.50},					// 23
-	{25, "Toyota Hilux", "Pickup / 4WD", "Automatic", 5, 5, "Diesel", 480.00, 60.00},			// 24
-	{26, "Toyota Hilux", "Pickup / 4WD", "Manual", 5, 5, "Diesel", 450.00, 56.25},				// 32 2
-	{27, "Perodua Alza", "MPV", "Automatic", 7, 1, "Petrol", 220.00, 27.50},					// 25
-	{28, "Toyota Innova", "MPV", "Automatic", 7, 2, "Petrol", 500.00, 62.50},					// 26
-	{29, "Hyundai Starex", "MPV", "Automatic", 10, 5, "Diesel", 600.00, 75.00},					// 27
-	{30, "Hyundai Staria", "MPV", "Automatic", 10, 5, "Diesel", 800.00, 100.00},				// 28
-	{31, "Toyota Alphard", "Premium MPV", "Automatic", 7, 4, "Petrol", 1000.00, 125.00},		// 29
-	{32, "Toyota Vellfire", "Premium MPV", "Automatic", 7, 4, "Petrol", 1000.00, 125.00},		// 30
-	{33, "Kia Pregio", "Van", "Manual", 12, 2, "Diesel", 250.00, 31.25},						// 33 3
-	{34, "Toyota Hiace", "Van", "Manual", 10, 3, "Diesel", 450.00, 56.25},						// 34 4
-	{35, "Nissan Urvan", "Van", "Manual", 14, 2, "Diesel", 550.00, 68.75}						// 35 5
+	{1, "Perodua Axia", HATCHBACK, "Automatic", 5, 2, "Petrol", 130.00, 16.25, "Available"},
+	{2, "Perodua Bezza", SEDAN, "Automatic", 5, 3, "Petrol", 160.00, 20.00, "Available"},
+	{3, "Proton Saga", SEDAN, "Automatic", 5, 3, "Petrol", 160.00, 20.00, "Available"},
+	{4, "Proton Saga 1.3 Standard MT", SEDAN, "Manual", 5, 4, "Petrol", 150.00, 18.75, "Available"},
+	{5, "Perodua Myvi", HATCHBACK, "Automatic", 5, 2, "Petrol", 180.00, 22.50, "Available"},
+	{6, "Proton Persona", SEDAN, "Automatic", 5, 3, "Petrol", 180.00, 22.50, "Available"},
+	{7, "Proton Iriz", HATCHBACK, "Automatic", 5, 2, "Petrol", 90.00, 11.25, "Available"},
+	{8, "Toyota Vios", SEDAN, "Automatic", 5, 3, "Petrol", 350.00, 43.75, "Available"},
+	{9, "Honda City", SEDAN, "Automatic", 5, 3, "Petrol", 350.00, 43.75, "Available"},
+	{10, "Honda Civic", SEDAN, "Automatic", 5, 3, "Petrol", 450.00, 56.25, "Available"},
+	{11, "Proton S70", SEDAN, "Automatic", 5, 4, "Petrol", 450.00, 56.25, "Available"},
+	{12, "Toyota Camry", SEDAN, "Automatic", 5, 3, "Petrol", 600.00, 75.00, "Available"},
+	{13, "Nissan Almera", SEDAN, "Automatic", 5, 3, "Petrol", 200.00, 25.00, "Available"},
+	{14, "Honda Accord", SEDAN, "Automatic", 5, 4, "Petrol", 400.00, 50.00, "Available"},
+	{15, "Mercedes-Benz E-Class", "Luxury Sedan", "Automatic", 5, 4, "Petrol", 950.00, 118.75, "Available"},
+	{16, "Perodua Ativa", SUV, "Automatic", 5, 2, "Petrol", 350.00, 43.75, "Available"},
+	{17, "Perodua Aruz", SUV, "Automatic", 7, 2, "Petrol", 350.00, 43.75, "Available"},
+	{18, "Proton X50", SUV, "Automatic", 5, 3, "Petrol", 450.00, 56.25, "Available"},
+	{19, "Proton X70", SUV, "Automatic", 5, 4, "Petrol", 500.00, 62.50, "Available"},
+	{20, "Proton X90", SUV, "Automatic", 7, 2, "Petrol", 600.00, 75.00, "Available"},
+	{21, "Honda CR-V", SUV, "Automatic", 5, 4, "Petrol", 600.00, 75.00, "Available"},
+	{22, "Honda HR-V", SUV, "Automatic", 5, 3, "Petrol", 450.00, 56.25, "Available"},
+	{23, "Toyota Corolla Cross", SUV, "Automatic", 5, 3, "Petrol", 300.00, 37.50, "Available"},
+	{24, "Toyota Fortuner", SUV, "Automatic", 7, 3, "Petrol", 700.00, 87.50, "Available"},
+	{25, "Toyota Hilux", PICKUP, "Automatic", 5, 5, "Diesel", 480.00, 60.00, "Available"},
+	{26, "Toyota Hilux", PICKUP, "Manual", 5, 5, "Diesel", 450.00, 56.25, "Available"},
+	{27, "Perodua Alza", MPV, "Automatic", 7, 1, "Petrol", 220.00, 27.50, "Available"},
+	{28, "Toyota Innova", MPV, "Automatic", 7, 2, "Petrol", 500.00, 62.50, "Available"},
+	{29, "Hyundai Starex", MPV, "Automatic", 10, 5, "Diesel", 600.00, 75.00, "Available"},
+	{30, "Hyundai Staria", MPV, "Automatic", 10, 5, "Diesel", 800.00, 100.00, "Available"},
+	{31, "Toyota Alphard", PREMIUM_MPV, "Automatic", 7, 4, "Petrol", 1000.00, 125.00, "Available"},
+	{32, "Toyota Vellfire", PREMIUM_MPV, "Automatic", 7, 4, "Petrol", 1000.00, 125.00, "Available"},
+	{33, "Kia Pregio", VAN, "Manual", 12, 2, "Diesel", 250.00, 31.25, "Available"},
+	{34, "Toyota Hiace", VAN, "Manual", 10, 3, "Diesel", 450.00, 56.25, "Available"},
+	{35, "Nissan Urvan", VAN, "Manual", 14, 2, "Diesel", 550.00, 68.75, "Available"}
 };
 
 // Create an array of structure for vehicles
@@ -385,6 +418,25 @@ Vehicle vehicles[100] = {
 // ============================================================
 
 int main () {
+	
+	// Create the data folder if it does not already exist
+	#ifdef _WIN32
+	
+		// Create the data folder on Windows
+		_mkdir("data");
+	
+	#else
+		
+		// Create the data folder on macOS and Linux with appropriate permissions
+		mkdir("data", 0755);
+	#endif
+	
+	loadCars();
+	loadVehicles();
+	
+	// Clear the terminal screen before proceeding
+	clear();
+	
 	// Declare and initialise variables used for user input and validation
 	string hasLicense = " ";
 	string question;
@@ -784,6 +836,7 @@ int main () {
 	
 	// Initialise category as an empty string
 	category = "";
+	string vehicleStatus;
 	
 	do {
 		// Check whether the user needs to select a vehicle category
@@ -795,13 +848,13 @@ int main () {
 				
 				// Find minimum and maximum specifications and rental rates
             	// based on the selected category and user's licence class
-				findMinMax(category, user.licenseClass,
+				findMinMax(category, user.licenseClass, vehicleStatus,
 						   minSeat, maxSeat,
 						   minHourlyRate, maxHourlyRate,
 						   minDailyRate, maxDailyRate);
 				
 				// Check whether any eligible vehicles are available
-				if (minSeat == 0) {
+				if (minSeat == 0 || vehicleStatus == "Unavailable") {
 					// Clear the console and display the main title
 					clear();
 					displayMainTitle();
@@ -813,7 +866,7 @@ int main () {
 					pause();
 				}
 				
-			} while (minSeat == 0);
+			} while (minSeat == 0 || vehicleStatus == "Unavailable");
 		}
 		
 		// Clear the console and redisplay the main title
@@ -832,6 +885,10 @@ int main () {
 		
 		// Check whether all available vehicles have the same passenger capacity
 		if (minSeat == maxSeat) {
+			
+			// Store the fixed passenger capacity as the filtering range
+		    filterMinSeat = minSeat;
+		    filterMaxSeat = maxSeat;
 			
 			// Display the fixed passenger capacity without requesting input
 			cout << "   Capacity		 : "
@@ -1267,15 +1324,15 @@ int main () {
 	
 	clear();
 	displayMainTitle();
-	
-	cout << category << endl;
 	cout << endl;
 	if (rentalType == 1)
-		selectVehicle(rentalType, user.licenseClass, category, filterMinSeat, filterMaxSeat, filterMinHourlyRate, filterMaxHourlyRate);
+		user.vehicleID = selectVehicle(rentalType, user.licenseClass, category,
+									   filterMinSeat, filterMaxSeat,
+									   filterMinHourlyRate, filterMaxHourlyRate);
 	else
-		selectVehicle(rentalType, user.licenseClass, category, filterMinSeat, filterMaxSeat, filterMinDailyRate, filterMaxDailyRate);
-	
-	cout << "End Selection" << endl;
+		user.vehicleID = selectVehicle(rentalType, user.licenseClass, category,
+									   filterMinSeat, filterMaxSeat,
+									   filterMinDailyRate, filterMaxDailyRate);
 	
 	/*
 	cout << fixed << setprecision(2);
@@ -1404,14 +1461,19 @@ void displayVehicleCategory () {
 void clear () {
 	
 	// Execute the Windows command to clear the console screen
-	system("cls");
+	#ifdef _WIN32
+		system("cls");
+	#else
+		system("clear");
+	#endif
 }
 
 // Function to pause program execution until the user responds
 void pause () {
 	
 	// Execute the system pause command to wait for user input
-	system("pause");
+	cout << "Press Enter to Continue...";
+	cin.get();
 }
 
 // Function to clear the previous lines displayed in the console
@@ -1953,31 +2015,31 @@ string vehiclePick () {
 	// Assign the corresponding vehicle category based on the selected option
 	switch (temp.intInput) {
 		case 1:
-			category = "Hatchback";
+			category = HATCHBACK;
 			break;
 			
 		case 2:
-			category = "Sedan";
+			category = SEDAN;
 			break;
 			
 		case 3:
-			category = "SUV";
+			category = SUV;
 			break;
 			
 		case 4:
-			category = "MPV";
+			category = MPV;
 			break;
 			
 		case 5:
-			category = "Premium MPV";
+			category = PREMIUM_MPV;
 			break;
 			
 		case 6:
-			category = "Pickup / 4WD";
+			category = PICKUP;
 			break;
 			
 		case 7:
-			category = "Van";
+			category = VAN;
 			break;
 			
 		default:
@@ -2068,9 +2130,26 @@ double stringToDouble (string input) {
 }
 
 // Function to determine the minimum and maximum seat capacity and rental rates
-void findMinMax (string category, string licenseClass, int &minSeat, int &maxSeat,
+// based on the selected vehicle category and driving licence class
+void findMinMax (string category, string licenseClass, string &status,
+				 int &minSeat, int &maxSeat,
 				 double &minHourlyRate, double &maxHourlyRate,
 				 double &minDailyRate, double &maxDailyRate) {
+	
+	int statusAvailable = 0;
+	
+	// Reset all minimum and maximum values before calculating new limits
+    minSeat = 0;
+    maxSeat = 0;
+
+    minHourlyRate = 0;
+    maxHourlyRate = 0;
+
+    minDailyRate = 0;
+    maxDailyRate = 0;
+
+    // Set the default vehicle availability status
+    status = "Unavailable";
 	
 	// Search through all available car models
 	for (int i = 0; i < 35; i++) {
@@ -2103,8 +2182,17 @@ void findMinMax (string category, string licenseClass, int &minSeat, int &maxSea
 					maxHourlyRate = cars[i].hourlyRate;
 					maxDailyRate = cars[i].dailyRate;
 				}
+				
+				// Count the number of available car models
+				if (cars[i].status == "Available")
+					statusAvailable++;
 			}
 		}
+	}
+	
+	// Update the vehicle status if at least one matching car model is available
+	if (statusAvailable > 0) {
+		status = "Available";
 	}
 }
 
@@ -2243,6 +2331,8 @@ int selectVehicle(int rentalType, string licenseClass, string category,
 	int count = 1;
 	TEMP temp;
 	bool invalidInput = false;
+	bool carUnavailable = false;
+	bool changedBudget = false;
 	int repeat = 0;
 	
 	// Declare an array to store the IDs of vehicles that match the selected filters
@@ -2252,52 +2342,70 @@ int selectVehicle(int rentalType, string licenseClass, string category,
 	// Set the output format to display rental rates with two decimal places
 	cout << fixed << setprecision(2);
 	
-	// Adjust the passenger capacity range for specific vehicle configurations
-	if (minSeat == maxSeat) {
-		if (minSeat == 6 || minSeat == 9 || minSeat == 11 || minSeat == 13) {
-			minSeat++;
-			maxSeat++;
-		}
-		else if (minSeat == 8) {
-			minSeat += 2;
-			maxSeat += 2;
-		}
+	// Adjust the minimum passenger capacity for specific vehicle configurations
+	if (minSeat == 6 || minSeat == 9 || minSeat == 11 || minSeat == 13) {
+		minSeat++;
+	} else if (minSeat == 8) {
+		minSeat += 2;
 	}
 	
-	// Search through all available car models and filter them based on rental requirements
-	for (int i = 0; i < 35; i++) {
+	// Adjust the maximum passenger capacity for specific vehicle configurations
+	if (maxSeat == 6 || maxSeat == 9 || maxSeat == 11 || maxSeat == 13) {
+		maxSeat++;
+	} else if (maxSeat == 8) {
+		minSeat += 2;
+	}
+	
+	// Repeat the filtering process until at least one matching car model is found
+	do {
+		filterSize = 0;
 		
-		// Check the vehicle's passenger capacity and hourly rental rate for hourly rentals
-		if (rentalType == 1) {
-			if (cars[i].passenger >= minSeat && cars[i].passenger <= maxSeat &&
-				cars[i].hourlyRate >= minBudget && cars[i].hourlyRate <= maxBudget) {
-					
-				// Check driving licence eligibility and selected vehicle category
-				if ((licenseClass == "D" || cars[i].transmission != "Manual") &&
-					 (category == cars[i].category || category == "All")) {
-					
-					// Store the ID of the vehicle that meets all selected requirements
-					filterId[filterSize] = cars[i].id;
-					filterSize++;
+		// Expand the minimum and maximum budget by RM10 if no matching vehicles were found previously
+		if (repeat > 0) {
+			minBudget -= 2;
+			maxBudget += 2;
+			changedBudget = true;
+		}
+		
+		// Search through all available car models and filter them based on rental requirements
+		for (int i = 0; i < 35; i++) {
+			
+			// Check the vehicle's passenger capacity and hourly rental rate for hourly rentals
+			if (rentalType == 1) {
+				if (cars[i].passenger >= minSeat && cars[i].passenger <= maxSeat &&
+					cars[i].hourlyRate >= minBudget && cars[i].hourlyRate <= maxBudget) {
+						
+					// Check driving licence eligibility and selected vehicle category
+					if ((licenseClass == "D" || cars[i].transmission != "Manual") &&
+						 (toLowercase(category) == toLowercase(cars[i].category) || category == "All")) {
+						
+						// Store the ID of the vehicle that meets all selected requirements
+						filterId[filterSize] = cars[i].id;
+						filterSize++;
+					}
 				}
-			}
-		
-		// Check the vehicle's passenger capacity and daily rental rate for daily rentals
-		} else {
-			if (cars[i].passenger >= minSeat && cars[i].passenger <= maxSeat &&
-				cars[i].dailyRate >= minBudget && cars[i].dailyRate <= maxBudget) {
-				
-				// Check driving licence eligibility and selected vehicle category
-				if ((licenseClass == "D" || cars[i].transmission != "Manual") &&
-					 (category == cars[i].category || category == "All")) {
+			
+			// Check the vehicle's passenger capacity and daily rental rate for daily rentals
+			} else {
+				if (cars[i].passenger >= minSeat && cars[i].passenger <= maxSeat &&
+					cars[i].dailyRate >= minBudget && cars[i].dailyRate <= maxBudget) {
 					
-					// Store the ID of the vehicle that meets all selected requirements
-					filterId[filterSize] = cars[i].id;
-					filterSize++;
+					// Check driving licence eligibility and selected vehicle category
+					if ((licenseClass == "D" || cars[i].transmission != "Manual") &&
+						 (toLowercase(category) == toLowercase(cars[i].category) || category == "All")) {
+						
+						// Store the ID of the vehicle that meets all selected requirements
+						filterId[filterSize] = cars[i].id;
+						filterSize++;
+					}
 				}
 			}
 		}
-	}
+		
+		// Increment the retry counter before expanding the budget in the next iteration
+		repeat++;
+		
+	} while (filterSize == 0);
 	
 	// Sort the filtered vehicle IDs according to the selected rental rate
 	sort(filterId, true, rentalType);
@@ -2305,23 +2413,26 @@ int selectVehicle(int rentalType, string licenseClass, string category,
 	// Display the top border of the vehicle selection table
 	cout << "+----+--------------------------------+-------+---------+--------------+";
 	if (rentalType == 1)
-		cout << "------------------+" << endl;
+		cout << "------------------+";
 	else
-		cout << "-----------------+" << endl;
+		cout << "-----------------+";
+	cout << "---------------+" << endl;
 	
 	// Display the vehicle table headings
 	cout << "| No | Vehicle Model                  | Seats | Luggage | Transmission |";
 	if (rentalType == 1)
-		cout << " Hourly Rate (RM) |" << endl;
+		cout << " Hourly Rate (RM) |";
 	else
-		cout << " Daily Rate (RM) |" << endl;
+		cout << " Daily Rate (RM) |";
+	cout << " Status        |" << endl;
 	
 	// Display the separator below the table headings
 	cout << "+----+--------------------------------+-------+---------+--------------+";
 	if (rentalType == 1)
-		cout << "------------------+" << endl;
+		cout << "------------------+";
 	else
-		cout << "-----------------+" << endl;
+		cout << "-----------------+";
+	cout << "---------------+" << endl;
 	
 	// Display all filtered vehicles with their specifications and rental rates
 	for (int i = 0; i < filterSize; i++) {
@@ -2343,9 +2454,12 @@ int selectVehicle(int rentalType, string licenseClass, string category,
 		
 		// Display the corresponding hourly or daily rental rate
 		if (rentalType == 1)
-			cout << " " << right << setw(16) << cars[filterId[i] - 1].hourlyRate << " |" << endl;
+			cout << " " << right << setw(16) << cars[filterId[i] - 1].hourlyRate << " |";
 		else
-			cout << " " << right << setw(15) << cars[filterId[i] - 1].dailyRate << " |" << endl;
+			cout << " " << right << setw(15) << cars[filterId[i] - 1].dailyRate << " |";
+		
+		// Display the vehicle's current availability status
+		cout << " " << left << setw(13) <<cars[filterId[i] - 1].status << " |" << endl;
 		
 		// Increment the vehicle selection number
 		count++;
@@ -2354,10 +2468,13 @@ int selectVehicle(int rentalType, string licenseClass, string category,
 	// Display the bottom border of the vehicle selection table
 	cout << "+----+--------------------------------+-------+---------+--------------+";
 	if (rentalType == 1)
-		cout << "------------------+" << endl;
+		cout << "------------------+";
 	else
-		cout << "-----------------+" << endl;
+		cout << "-----------------+";
+	cout << "---------------+" << endl;
 
+	repeat = 0;
+	
 	// Repeat the input process until a valid vehicle number is entered
 	do {
 		
@@ -2368,9 +2485,13 @@ int selectVehicle(int rentalType, string licenseClass, string category,
 			clearPreviousLine();
 		
 		// Display an error message if the previous input was invalid
-		if (invalidInput) {
+		if (invalidInput && carUnavailable) {
+			cout << RED "Invalid input, vehicle are not available" RESET;
+		} else if (invalidInput) {
 			cout << RED "Invalid input, please insert the correct format: 1 - "
 				 << count - 1 << RESET;
+		} else if (changedBudget) {
+			cout << "\nNo matching vehicles found. Adjusting budget limit.";
 		}
 		
 		// Prompt the user to select a vehicle from the displayed table
@@ -2387,7 +2508,14 @@ int selectVehicle(int rentalType, string licenseClass, string category,
 			if (temp.intInput < 1 || temp.intInput > count - 1) {
 				invalidInput = true;
 			} else {
-				invalidInput = false;
+				if (cars[filterId[temp.intInput - 1] - 1].status == "Available") {
+					invalidInput = false;
+					carUnavailable = false;
+				}
+				else {
+					invalidInput = true;
+					carUnavailable = true;
+				}
 			}
 			
 		} else {
@@ -2401,4 +2529,175 @@ int selectVehicle(int rentalType, string licenseClass, string category,
 	
 	// Return the original car ID corresponding to the selected vehicle number
 	return filterId[temp.intInput - 1];
+}
+
+// Function to save all car information from the cars array into the cars.txt file
+void saveCars() {
+    
+    // Open the car information file for writing
+	ofstream file("data/cars.txt");
+	
+	// Check whether the file can be opened for writing
+	if (!file.is_open()) {
+		cout << "Unable to save cars information";
+		return;
+	}
+	
+	// Set rental rates to display two decimal places
+	file << fixed << setprecision(2);
+	
+	// Write all 35 car records into the file
+	for (int i = 0; i < 35; i++) {
+		
+		// Save each car's information using the '|' delimiter
+		file << cars[i].id << "|"
+			 << cars[i].name << "|"
+			 << cars[i].category << "|"
+			 << cars[i].transmission << "|"
+			 << cars[i].passenger << "|"
+			 << cars[i].luggage << "|"
+			 << cars[i].fuel << "|"
+			 << cars[i].dailyRate << "|"
+			 << cars[i].hourlyRate << "|"
+			 << cars[i].status << endl;
+	}
+	
+	// Close the file after saving all car records
+	file.close();
+}
+
+// Function to load car information from the cars.txt file into the cars array
+void loadCars() {
+	ifstream file ("data/cars.txt");
+	
+	// Check whether the file exists and can be opened
+	if (!file.is_open()) {
+		saveCars();
+		return;
+	}
+	
+	string line;
+	int i = 0;
+	
+	// Read the file line by line until all 35 car records have been loaded
+	while(getline(file, line) && i < 35) {
+		
+		// Create a stringstream to separate the car information
+		stringstream ss(line);
+		
+		// Declare temporary strings to store the car information
+		string id;
+		string name;
+		string category;
+		string transmission;
+		string passanger;
+		string luggage;
+		string fuel;
+		string dailyRate;
+		string hourlyRate;
+		string status;
+		
+		// Extract each field from the line using the '|' delimiter
+		if (getline(ss, id, '|') &&
+			getline(ss, name, '|') &&
+			getline(ss, category, '|') &&
+			getline(ss, transmission, '|') &&
+			getline(ss, passanger, '|') &&
+			getline(ss, luggage, '|') &&
+			getline(ss, fuel, '|') &&
+			getline(ss, dailyRate, '|') &&
+			getline(ss, hourlyRate, '|') &&
+			getline(ss, status, '|')) {
+				
+				// Convert and assign the extracted information to the car array
+				cars[i].id = stringToInt(id);
+				cars[i].name = name;
+				cars[i].category = category;
+				cars[i].transmission = transmission;
+				cars[i].passenger = stringToInt(passanger);
+				cars[i].luggage = stringToInt(luggage);
+				cars[i].fuel = fuel;
+				cars[i].dailyRate = stringToDouble(dailyRate);
+				cars[i].hourlyRate = stringToDouble(hourlyRate);
+				cars[i].status = status;
+				
+				// Move to the next car record
+				i++;
+			}
+	}
+	
+	// Close the car information file after loading is completed
+	file.close();
+}
+
+// Function to save all vehicle inventory records from
+// the vehicles array into the vehicles.txt file
+void saveVehicles() {
+	ofstream file("data/vehicles.txt");
+	
+	// Check whether the file can be opened for writing
+	if (!file.is_open()) {
+		cout << "Unable to save vehicles information";
+		return;
+	}
+	
+	// Write all 100 vehicle records into the file
+	for (int i = 0; i < 100; i++) {
+		
+		// Save each vehicle's information using the '|' delimiter
+		file << vehicles[i].id << "|"
+			 << vehicles[i].carId << "|"
+			 << vehicles[i].plateNumber << "|"
+			 << vehicles[i].status << endl;
+	}
+	
+	// Close the file after saving all vehicle records
+	file.close();
+}
+
+// Function to load vehicles information from
+// the vehicles.txt file into the vehicles array
+void loadVehicles() {
+	ifstream file ("data/vehicles.txt");
+	
+	// Check whether the file exists and can be opened
+	if (!file.is_open()) {
+		saveVehicles();
+		return;
+	}
+	
+	string line;
+	int i = 0;
+	
+	// Read the file line by line until all 100 car records have been loaded
+	while(getline(file, line) && i < 100) {
+		
+		// Create a stringstream to separate the vehicles information
+		stringstream ss(line);
+		
+		// Declare temporary strings to store the vehicle information
+		string id;
+		string carId;
+		string plateNumber;
+		string status;
+		
+		// Extract each field from the line using the '|' delimiter
+		if (getline(ss, id, '|') &&
+			getline(ss, carId, '|') &&
+			getline(ss, plateNumber, '|') &&
+			getline(ss, status, '|')) {
+				
+				// Convert and assign the extracted information to the vehicle array
+				vehicles[i].id = stringToInt(id);
+				vehicles[i].carId = stringToInt(carId);
+				vehicles[i].plateNumber = plateNumber;
+				vehicles[i].status = status;
+				
+				// Move to the next vehicle record
+				i++;
+			}
+	}
+	
+	// Close the vehicle information file after loading is completed
+	file.close();
 }
