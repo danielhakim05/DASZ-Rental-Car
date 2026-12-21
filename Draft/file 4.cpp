@@ -35,6 +35,16 @@ struct Vehicle {
 #define PICKUP "Pickup / 4WD"
 #define VAN "Van"
 
+#define RESET "\e[0m"
+
+// Color code
+#define RED "\e[0;31m"
+#define BLUE "\e[0;34m"
+
+// Format code
+#define BOLD "\e[1m"
+#define UNDERLINE "\e[4m"
+
 // Create an array of structure for cars
 Car cars[35] = {
 	{1, "Perodua Axia", HATCHBACK, "Automatic", 5, 2, "Petrol", 130.00, 16.25, "Available"},
@@ -493,9 +503,32 @@ void loadVehicles() {
 	file.close();
 }
 
+// Function to display title
+void displayMainTitle () {
+	cout << "\t\t==============================================================================" << endl;
+	cout << "\t\t _____           _____ ______   _____             _____            _        _ " << endl;
+	cout << "\t\t|  __ \\   /\\    / ____|___  /  / ____|           |  __ \\          | |      | |" << endl;
+	cout << "\t\t| |  | | /  \\  | (___    / /  | |     __ _ _ __  | |__) |___ _ __ | |_ __ _| |" << endl;
+	cout << "\t\t| |  | |/ /\\ \\  \\___ \\  / /   | |    / _` | '__| |  _  // _ \\ '_ \\| __/ _` | |" << endl;
+	cout << "\t\t| |__| / ____ \\ ____) |/ /__  | |___| (_| | |    | | \\ \\  __/ | | | || (_| | |" << endl;
+	cout << "\t\t|_____/_/    \\_\\_____//_____|  \\_____\\__,_|_|    |_|  \\_\\___|_| |_|\\__\\__,_|_|" << endl;
+	cout << "\n\t\t==============================================================================" << endl;
+}
+
 int main () {
-	cout << "\nPress Enter to continue...";
-	cin.get();
+	displayMainTitle();
+	
+	/*
+	============================================================
+	                    VEHICLE SELECTION
+	============================================================
+	*/
+	
+	cout << endl << "============================================================" << endl;
+	cout << "                    VEHICLE SELECTION" << endl;
+	cout << "============================================================" << endl;
+	
+	cout << endl << BLUE BOLD UNDERLINE << cars[0].name << RESET << endl;
 	/*
 	saveCars();
 	
@@ -507,4 +540,3 @@ int main () {
 	*/
 	return 0;
 }
-
