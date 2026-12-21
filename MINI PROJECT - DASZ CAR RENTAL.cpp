@@ -242,175 +242,175 @@ Car cars[35] = {
 
 // Create an array of structure for vehicles
 Vehicle vehicles[100] = {
-	// Perodua Axia (carID: 0)
-    {1, 0, "BNA 1023", "Available"},
-    {2, 0, "VCA 2145", "Available"},
-    {3, 0, "BNB 3261", "Available"},
-    {4, 0, "AQA 4389", "Available"},
-    {5, 0, "BNC 5497", "Available"},
+	// Perodua Axia (carID: 1)
+    {1, 1, "BNA 1023", "Available"},
+    {2, 1, "VCA 2145", "Available"},
+    {3, 1, "BNB 3261", "Available"},
+    {4, 1, "AQA 4389", "Available"},
+    {5, 1, "BNC 5497", "Available"},
     
-    // Perodua Bezza (carID: 1)
-    {6, 1, "VCB 1826", "Available"},
-    {7, 1, "BND 2941", "Available"},
-    {8, 1, "JQA 3759", "Available"},
-    {9, 1, "BNE 4862", "Available"},
+    // Perodua Bezza (carID: 2)
+    {6, 2, "VCB 1826", "Available"},
+    {7, 2, "BND 2941", "Available"},
+    {8, 2, "JQA 3759", "Available"},
+    {9, 2, "BNE 4862", "Available"},
     
-    // Proton Saga (carID: 2)
-    {10, 2, "BNF 1572", "Available"},
-    {11, 2, "VCC 2638", "Available"},
-    {12, 2, "BNG 3741", "Available"},
-    {13, 2, "ARA 4856", "Available"},
-    {14, 2, "BNH 5963", "Available"},
+    // Proton Saga (carID: 3)
+    {10, 3, "BNF 1572", "Available"},
+    {11, 3, "VCC 2638", "Available"},
+    {12, 3, "BNG 3741", "Available"},
+    {13, 3, "ARA 4856", "Available"},
+    {14, 3, "BNH 5963", "Available"},
 
-    // Proton Saga 1.3 Standard MT (carID: 3)
-    {15, 3, "BNA 6172", "Available"},
-    {16, 3, "VCD 7284", "Available"},
-    {17, 3, "BNB 8391", "Available"},
+    // Proton Saga 1.3 Standard MT (carID: 4)
+    {15, 4, "BNA 6172", "Available"},
+    {16, 4, "VCD 7284", "Available"},
+    {17, 4, "BNB 8391", "Available"},
 
-    // Perodua Myvi (carID: 4)
-    {18, 4, "BNC 1428", "Available"},
-    {19, 4, "VCE 2539", "Available"},
-    {20, 4, "BND 3641", "Available"},
-    {21, 4, "ARA 4752", "Available"},
-    {22, 4, "BNE 5863", "Available"},
-    {23, 4, "JQB 6974", "Available"},
-    {24, 4, "BNF 8195", "Available"},
+    // Perodua Myvi (carID: 5)
+    {18, 5, "BNC 1428", "Available"},
+    {19, 5, "VCE 2539", "Available"},
+    {20, 5, "BND 3641", "Available"},
+    {21, 5, "ARA 4752", "Available"},
+    {22, 5, "BNE 5863", "Available"},
+    {23, 5, "JQB 6974", "Available"},
+    {24, 5, "BNF 8195", "Available"},
 
-    // Proton Persona (carID: 5)
-    {25, 5, "BNG 9216", "Available"},
-    {26, 5, "VCF 1375", "Available"},
-    {27, 5, "BNH 2486", "Available"},
-    {28, 5, "ARA 3597", "Available"},
+    // Proton Persona (carID: 6)
+    {25, 6, "BNG 9216", "Available"},
+    {26, 6, "VCF 1375", "Available"},
+    {27, 6, "BNH 2486", "Available"},
+    {28, 6, "ARA 3597", "Available"},
 
-    // Proton Iriz (carID: 6)
-    {29, 6, "BNA 4618", "Available"},
-    {30, 6, "VCG 5729", "Available"},
-    {31, 6, "BNB 6831", "Available"},
+    // Proton Iriz (carID: 7)
+    {29, 7, "BNA 4618", "Available"},
+    {30, 7, "VCG 5729", "Available"},
+    {31, 7, "BNB 6831", "Available"},
 
-    // Toyota Vios (carID: 7)
-    {32, 7, "BNC 7142", "Available"},
-    {33, 7, "VCH 8253", "Available"},
-    {34, 7, "BND 9364", "Available"},
-    {35, 7, "JQC 1476", "Available"},
+    // Toyota Vios (carID: 8)
+    {32, 8, "BNC 7142", "Available"},
+    {33, 8, "VCH 8253", "Available"},
+    {34, 8, "BND 9364", "Available"},
+    {35, 8, "JQC 1476", "Available"},
 
-    // Honda City (carID: 8)
-    {36, 8, "BNE 2581", "Available"},
-    {37, 8, "VCI 3692", "Available"},
-    {38, 8, "BNF 4713", "Available"},
-    {39, 8, "ARA 5824", "Available"},
+    // Honda City (carID: 9)
+    {36, 9, "BNE 2581", "Available"},
+    {37, 9, "VCI 3692", "Available"},
+    {38, 9, "BNF 4713", "Available"},
+    {39, 9, "ARA 5824", "Available"},
     
-    // Honda Civic (carID: 9)
-    {40, 9, "BNG 1234", "Available"},
-    {41, 9, "VCK 2345", "Available"},
-    {42, 9, "JQD 3456", "Available"},
+    // Honda Civic (carID: 10)
+    {40, 10, "BNG 1234", "Available"},
+    {41, 10, "VCK 2345", "Available"},
+    {42, 10, "JQD 3456", "Available"},
     
-    // Proton S70 (carID: 10)
-    {43, 10, "BNH 4682", "Available"},
-	{44, 10, "VCL 5793", "Available"},
-	{45, 10, "JQE 6814", "Available"},
+    // Proton S70 (carID: 11)
+    {43, 11, "BNH 4682", "Available"},
+	{44, 11, "VCL 5793", "Available"},
+	{45, 11, "JQE 6814", "Available"},
 	
-	// Toyota Camry (carID: 11)
-	{46, 11, "BNI 7258", "Available"},
+	// Toyota Camry (carID: 12)
+	{46, 12, "BNI 7258", "Available"},
 	
-	// Nissan Almera (carID: 12)
-	{47, 12, "BNO 8361", "Available"},
-	{48, 12, "VCM 9472", "Available"},
-	{49, 12, "JQF 1583", "Available"},
+	// Nissan Almera (carID: 13)
+	{47, 13, "BNO 8361", "Available"},
+	{48, 13, "VCM 9472", "Available"},
+	{49, 13, "JQF 1583", "Available"},
 	
-	// Honda Accord (carID: 13)
-	{50, 13, "BNP 2694", "Available"},
+	// Honda Accord (carID: 14)
+	{50, 14, "BNP 2694", "Available"},
 	
-	// Mercedes-Benz E-Class (carID: 14)
-	{51, 14, "BNQ 3715", "Available"},
+	// Mercedes-Benz E-Class (carID: 15)
+	{51, 15, "BNQ 3715", "Available"},
 	
-	// Perodua Ativa (carID: 15)
-	{52, 15, "BNR 4826", "Available"},
-	{53, 15, "VCN 5937", "Available"},
-	{54, 15, "AQA 6148", "Available"},
-	{55, 15, "JQG 7259", "Available"},
+	// Perodua Ativa (carID: 16)
+	{52, 16, "BNR 4826", "Available"},
+	{53, 16, "VCN 5937", "Available"},
+	{54, 16, "AQA 6148", "Available"},
+	{55, 16, "JQG 7259", "Available"},
 	
-	// Perodua Aruz (carID: 16)
-	{56, 16, "BNS 8371", "Available"},
-	{57, 16, "VCP 9482", "Available"},
-	{58, 16, "JQH 1593", "Available"},
+	// Perodua Aruz (carID: 7)
+	{56, 17, "BNS 8371", "Available"},
+	{57, 17, "VCP 9482", "Available"},
+	{58, 17, "JQH 1593", "Available"},
 	
-	// Proton X50 (carID: 17)
-	{59, 17, "BNT 2614", "Available"},
-	{60, 17, "VCQ 3725", "Available"},
-	{61, 17, "ARA 4836", "Available"},
-	{62, 17, "JQI 5947", "Available"},
+	// Proton X50 (carID: 18)
+	{59, 18, "BNT 2614", "Available"},
+	{60, 18, "VCQ 3725", "Available"},
+	{61, 18, "ARA 4836", "Available"},
+	{62, 18, "JQI 5947", "Available"},
 	
-	// Proton X70 (carID: 18)
-	{63, 18, "BNU 6158", "Available"},
-	{64, 18, "VCR 7269", "Available"},
-	{65, 18, "JQJ 8371", "Available"},
+	// Proton X70 (carID: 19)
+	{63, 19, "BNU 6158", "Available"},
+	{64, 19, "VCR 7269", "Available"},
+	{65, 19, "JQJ 8371", "Available"},
 	
-	// Proton X90 (carID: 19)
-	{66, 19, "BNV 9482", "Available"},
+	// Proton X90 (carID: 20)
+	{66, 20, "BNV 9482", "Available"},
 	
-	// Honda CR-V (carID: 20)
-	{67, 20, "BNW 1594", "Available"},
-	{68, 20, "VCS 2615", "Available"},
-	{69, 20, "JQK 3726", "Available"},
+	// Honda CR-V (carID: 21)
+	{67, 21, "BNW 1594", "Available"},
+	{68, 21, "VCS 2615", "Available"},
+	{69, 21, "JQK 3726", "Available"},
 	
-	// Honda HR-V (carID: 21)
-	{70, 21, "BNX 4837", "Available"},
-	{71, 21, "VCT 5948", "Available"},
-	{72, 21, "JQL 6159", "Available"},
+	// Honda HR-V (carID: 22)
+	{70, 22, "BNX 4837", "Available"},
+	{71, 22, "VCT 5948", "Available"},
+	{72, 22, "JQL 6159", "Available"},
 	
-	// Toyota Corolla Cross (carID: 22)
-	{73, 22, "BNY 7261", "Available"},
-	{74, 22, "VCU 8372", "Available"},
-	{75, 22, "JQM 9483", "Available"},
+	// Toyota Corolla Cross (carID: 23)
+	{73, 23, "BNY 7261", "Available"},
+	{74, 23, "VCU 8372", "Available"},
+	{75, 23, "JQM 9483", "Available"},
 	
-	// Toyota Fortuner (carID: 23)
-	{76, 23, "BNZ 1596", "Available"},
+	// Toyota Fortuner (carID: 24)
+	{76, 24, "BNZ 1596", "Available"},
 	
-	// Toyota Hilux Automatic (carID: 24)
-	{77, 24, "BOA 2617", "Available"},
-	{78, 24, "VCV 3728", "Available"},
-	{79, 24, "JQN 4839", "Available"},
+	// Toyota Hilux Automatic (carID: 25)
+	{77, 25, "BOA 2617", "Available"},
+	{78, 25, "VCV 3728", "Available"},
+	{79, 25, "JQN 4839", "Available"},
 	
-	// Toyota Hilux Manual (carID: 25)
-	{80, 25, "BOB 5941", "Available"},
-	{81, 25, "VCW 6152", "Available"},
+	// Toyota Hilux Manual (carID: 26)
+	{80, 26, "BOB 5941", "Available"},
+	{81, 26, "VCW 6152", "Available"},
 	
-	// Perodua Alza (carID: 26)
-	{82, 26, "BOC 7263", "Available"},
-	{83, 26, "VCX 8374", "Available"},
-	{84, 26, "AQA 9485", "Available"},
-	{85, 26, "JQO 1596", "Available"},
+	// Perodua Alza (carID: 27)
+	{82, 27, "BOC 7263", "Available"},
+	{83, 27, "VCX 8374", "Available"},
+	{84, 27, "AQA 9485", "Available"},
+	{85, 27, "JQO 1596", "Available"},
 	
-	// Toyota Innova (carID: 27)
-	{86, 27, "BOD 2618", "Available"},
-	{87, 27, "VCY 3729", "Available"},
-	{88, 27, "JQP 4831", "Available"},
+	// Toyota Innova (carID: 28)
+	{86, 28, "BOD 2618", "Available"},
+	{87, 28, "VCY 3729", "Available"},
+	{88, 28, "JQP 4831", "Available"},
 	
-	// Hyundai Starex (carID: 28)
-	{89, 28, "BOE 5942", "Available"},
-	{90, 28, "VCZ 6153", "Available"},
+	// Hyundai Starex (carID: 29)
+	{89, 29, "BOE 5942", "Available"},
+	{90, 29, "VCZ 6153", "Available"},
 	
-	// Hyundai Staria (carID: 29)
-	{91, 29, "BOF 7264", "Available"},
-	{92, 29, "VDA 8375", "Available"},
+	// Hyundai Staria (carID: 30)
+	{91, 30, "BOF 7264", "Available"},
+	{92, 30, "VDA 8375", "Available"},
 	
-	// Toyota Alphard (carID: 30)
-	{93, 30, "BOH 9486", "Available"},
+	// Toyota Alphard (carID: 31)
+	{93, 31, "BOH 9486", "Available"},
 	
-	// Toyota Vellfire (carID: 31)
-	{94, 31, "BOI 1597", "Available"},
+	// Toyota Vellfire (carID: 32)
+	{94, 32, "BOI 1597", "Available"},
 	
-	// Kia Pregio (carID: 32)
-	{95, 32, "BOJ 2619", "Available"},
+	// Kia Pregio (carID: 33)
+	{95, 33, "BOJ 2619", "Available"},
 	
-	// Toyota Hiace (carID: 33)
-	{96, 33, "BOK 3721", "Available"},
-	{97, 33, "VDB 4832", "Available"},
-	{98, 33, "JQR 5943", "Available"},
+	// Toyota Hiace (carID: 34)
+	{96, 34, "BOK 3721", "Available"},
+	{97, 34, "VDB 4832", "Available"},
+	{98, 34, "JQR 5943", "Available"},
 	
-	// Nissan Urvan (carID: 34)
-	{99, 34, "BOL 6154", "Available"},
-	{100, 34, "VDC 7265", "Available"}
+	// Nissan Urvan (carID: 35)
+	{99, 35, "BOL 6154", "Available"},
+	{100, 35, "VDC 7265", "Available"}
 };
 
 // ============================================================
@@ -1326,14 +1326,60 @@ int main () {
 	displayMainTitle();
 	cout << endl;
 	if (rentalType == 1)
-		user.vehicleID = selectVehicle(rentalType, user.licenseClass, category,
+		user.carID = selectVehicle(rentalType, user.licenseClass, category,
 									   filterMinSeat, filterMaxSeat,
 									   filterMinHourlyRate, filterMaxHourlyRate);
 	else
-		user.vehicleID = selectVehicle(rentalType, user.licenseClass, category,
+		user.carID = selectVehicle(rentalType, user.licenseClass, category,
 									   filterMinSeat, filterMaxSeat,
 									   filterMinDailyRate, filterMaxDailyRate);
 	
+	bool picked = false;
+	int carAvailable = 0;
+	
+	for (int i = 0; i < 100; i++) {
+		if (vehicles[i].carId == user.carID) {
+			if (vehicles[i].status == "Available" && !picked) {
+				user.vehicleID = vehicles[i].id;
+				vehicles[i].status = "Not Available";
+				picked = true;
+			} else if (vehicles[i].status == "Available") {
+				carAvailable++;
+			}
+		} else if (picked) {
+			break;
+		}
+	}
+	
+	if (carAvailable == 0) {
+		cars[user.carID - 1].status = "Not Available";
+	}
+	
+	saveCars();
+	saveVehicles();
+	
+	clear();
+	displayMainTitle();
+	
+	cout << endl << "============================================================";
+	cout << endl << "                    VEHICLE DETAILS";
+	cout << endl << "============================================================" << endl;
+	
+	cout << "\n  Plate Number : " << vehicles[user.vehicleID - 1].plateNumber;
+	cout << "\n  Model        : " << cars[user.carID - 1].name;
+	cout << "\n  Hatchback    : " << cars[user.carID - 1].category;
+	cout << "\n  Transmission : " << cars[user.carID - 1].transmission;
+	cout << "\n  Fuel Type    : " << cars[user.carID - 1].fuel;
+	cout << "\n  Passengers   : " << cars[user.carID - 1].passenger;
+	cout << "\n  Luggage      : " << cars[user.carID - 1].luggage;
+	
+	cout << "\n\n  ----------------------------------------------------------";
+	cout << "\n\n  Rental Rate" << endl;
+	cout << "  Hourly       : RM" << cars[user.carID - 1].hourlyRate << endl;
+	cout << "  Daily        : RM" << cars[user.carID - 1].dailyRate << endl;
+	
+	cout << "\n  Vehicle Status : Available" << endl;
+	cout << endl << "============================================================";
 	/*
 	cout << fixed << setprecision(2);
 	int list = sizeof(cars) / sizeof(cars[0]);
