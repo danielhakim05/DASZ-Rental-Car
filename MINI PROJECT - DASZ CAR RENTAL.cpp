@@ -131,6 +131,8 @@ struct User {
 	string licenseClass;
 	int carID;
 	int vehicleID;
+	int hourDuration;
+	int dayDuration;
 };
 
 // State code information (Used in extractICNumber() function)
@@ -1371,15 +1373,78 @@ int main () {
 	cout << "\n  Transmission : " << cars[user.carID - 1].transmission;
 	cout << "\n  Fuel Type    : " << cars[user.carID - 1].fuel;
 	cout << "\n  Passengers   : " << cars[user.carID - 1].passenger;
-	cout << "\n  Luggage      : " << cars[user.carID - 1].luggage;
-	
-	cout << "\n\n  ----------------------------------------------------------";
-	cout << "\n\n  Rental Rate" << endl;
-	cout << "  Hourly       : RM" << cars[user.carID - 1].hourlyRate << endl;
-	cout << "  Daily        : RM" << cars[user.carID - 1].dailyRate << endl;
-	
-	cout << "\n  Vehicle Status : Available" << endl;
+	cout << "\n  Luggage      : " << cars[user.carID - 1].luggage << endl;
+
 	cout << endl << "============================================================";
+	if (rentalType == 1)
+		cout << endl << "                     HOURLY RENTAL";
+	else 
+		cout << endl << "                      DAILY RENTAL";
+	cout << endl << "============================================================" << endl << endl;
+	
+	invalidInput = false;
+	resetTemp(temp);
+	
+	if (rentaltype == 1) {
+		cout << "  Hourly Rate : RM" << cars[user.carID - 1].hourlyRate << endl << endl;
+		cout << "  Rental Duration" << endl;
+		cout << "  ----------------------------------------------------------" << endl;
+		cout << "  Minimum : 1 Hour" << endl;
+		cout << "  Maximum : 23 Hours" << endl << endl;
+		
+		cout << "How many hours would you like to rent?" << endl;
+		do {
+			if (invalidInput)
+				clearPreviousLine();
+			cout << "Enter Duration (1-23): ";
+			getline(cin, temp.strInput);
+			
+			if (isInt(temp.strInput)) {
+				temp.intInput = stringToInt(temp.strInput);
+				
+				if (temp.intInput >= 1 && temp.intInput <= 23) {
+					invalidInput = false;
+				} else {
+					invalidInput = true;
+				}
+			} else {
+				invalidInput = true;
+			}
+		} while (invalidInput);
+		
+		user.hourDuration = temp.intInput;
+	} else {
+		cout << "  Daily Rate : RM" << cars[user.carID - 1].dailyRate << endl << endl;
+		cout << "  Rental Duration" << endl;
+		cout << "  ----------------------------------------------------------" << endl;
+		cout << "  Minimum : 1 Day" << endl;
+		cout << "  Maximum : 30 Days" << endl << endl;
+		
+		cout << "How many days would you like to rent?" << endl;
+		do {
+			if (invalidInput)
+				clearPreviousLine();
+			cout << "Enter Duration (1-30): ";
+			getline(cin, temp.strInput);
+			
+			if (isInt(temp.strInput)) {
+				temp.intInput = stringToInt(temp.strInput);
+				
+				if (temp.intInput >= 1 && temp.intInput <= 30) {
+					invalidInput = false;
+				} else {
+					invalidInput = true;
+				}
+			} else {
+				invalidInput = true;
+			}
+		} while (invalidInput);
+		
+		user.dayDuration = temp.intInput;
+	}
+	
+	resetTemp(temp);
+	
 	/*
 	cout << fixed << setprecision(2);
 	int list = sizeof(cars) / sizeof(cars[0]);
