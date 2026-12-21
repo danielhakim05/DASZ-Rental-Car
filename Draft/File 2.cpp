@@ -338,9 +338,11 @@ Vehicle vehicles[100] = {
 
 int main () {
 	int id;
-	id = selectVehicle(2, "D", "All", 5, 10, 100, 200);
+	id = selectVehicle(1, "D", "MPV", 7, 9, 30, 60);
 	clear();
-	cout << id;
+	
+	displayMainTitle();
+	
 	return 0;
 }
 
