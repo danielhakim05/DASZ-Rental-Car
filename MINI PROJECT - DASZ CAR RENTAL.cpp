@@ -28,17 +28,17 @@ Group Member:
 ====================================================================================
 
 Important Component
-• Appropriate comments (each statement that needs explanations)  /
-• Appropriate indentations /
-• Appropriate Variables declarations  /
-• Input/Output (cin, cout) /
-• Calculation /
-• I/O Manipulators (setw() or setfill() or setprecision() or etc) /
-• Built-in functions (e.g. pow(x,y), sqrt(x))  /
-• User-defined Functions (call by value and call by reference)  /
-• Control Structure (If-else)  /
-• Loops (e.g. for /while/do..while loop)  /
-• Array /
+â€¢ Appropriate comments (each statement that needs explanations)  /
+â€¢ Appropriate indentations /
+â€¢ Appropriate Variables declarations  /
+â€¢ Input/Output (cin, cout) /
+â€¢ Calculation /
+â€¢ I/O Manipulators (setw() or setfill() or setprecision() or etc) /
+â€¢ Built-in functions (e.g. pow(x,y), sqrt(x))  /
+â€¢ User-defined Functions (call by value and call by reference)  /
+â€¢ Control Structure (If-else)  /
+â€¢ Loops (e.g. for /while/do..while loop)  /
+â€¢ Array /
 
 */
 
@@ -111,6 +111,18 @@ struct Vehicle {
 	string status;
 };
 
+// Promotion information
+struct Promotion {
+	int id;
+	string code;
+	string description;
+	double discountRate;
+	double minSpending;
+	int minRentalDays;
+	int maxDiscount;
+	string status;
+};
+
 // IC Number information
 struct IC {
 	string icNumber;
@@ -129,10 +141,14 @@ struct User {
 	string phoneNumber;
 	IC ic;
 	string licenseClass;
+	string rentalType;
 	int carID;
 	int vehicleID;
 	int hourDuration;
 	int dayDuration;
+	double subtotal;
+	double totalDiscount;
+	double totalPrice;
 };
 
 // State code information (Used in extractICNumber() function)
@@ -198,6 +214,10 @@ void loadCars();
 // Function prototypes for saving and loading vehicle inventory information
 void saveVehicles();
 void loadVehicles();
+
+// Function prototypes for saving and loading promotions information
+void savePromotions();
+void loadPromotions();
 
 // ============================================================
 //               ARRAY OF STRUCTURE DECLARATION
@@ -415,6 +435,13 @@ Vehicle vehicles[100] = {
 	{100, 35, "VDC 7265", "Available"}
 };
 
+Promotion promotions[] = {
+	{1, "DASZWELCOME", "Welcome Discount", 10, 100, 0, 0, "Available"},
+	{2, "DAZSLONG", "Long-Term Rental Discount", 15, 0, 7, 0, "Available"},
+	{3, "DASZ20", "Special Rental Discount", 20, 300, 3, 0, "Available"},
+	{4, "DASZSTUDENT", "Student Discount", 5, 50, 0, 0, "Available"}
+};
+
 // ============================================================
 //                         MAIN FUNCTION
 // ============================================================
@@ -435,6 +462,7 @@ int main () {
 	
 	loadCars();
 	loadVehicles();
+	loadPromotions();
 	
 	// Clear the terminal screen before proceeding
 	clear();
@@ -660,7 +688,7 @@ int main () {
 		displayMainTitle();
 		
 		// Display an ineligibility message for non-Malaysian users
-		cout << RED "\nYou are " BOLD UNDERLINE "not eligible" RESET RED" to rent a car." RESET << endl;
+		cout << RED "\nYou are " BOLD UNDERLINE "not eligible" RESET RED " to rent a car." RESET << endl;
 		cout << RED "We apologize for the inconvenience. Currently, our rental service is exclusively available to Malaysian citizens." RESET << endl;
 		cout << "Thank you for your understanding and for considering DASZ Rental Car." << endl << endl;
 		
@@ -1324,9 +1352,15 @@ int main () {
 		// or modify the existing requirements	
 	} while (category == "" || temp.intInput == 2);
 	
+	// Clear the console and display the main program title
 	clear();
 	displayMainTitle();
+	
 	cout << endl;
+	
+	// Allow the user to select a vehicle based on the rental type and selected filters
+	// For hourly rentals, filter vehicles using the hourly rate
+	// For daily rentals, filter vehicles using the daily rate
 	if (rentalType == 1)
 		user.carID = selectVehicle(rentalType, user.licenseClass, category,
 									   filterMinSeat, filterMaxSeat,
@@ -1336,37 +1370,55 @@ int main () {
 									   filterMinSeat, filterMaxSeat,
 									   filterMinDailyRate, filterMaxDailyRate);
 	
+	// Initialize variables to track the selected vehicle and remaining available units
 	bool picked = false;
 	int carAvailable = 0;
 	
+	// Search through the vehicle inventory to find an available unit of the selected car model
 	for (int i = 0; i < 100; i++) {
+		
+		// Check whether the current vehicle belongs to the selected car model
 		if (vehicles[i].carId == user.carID) {
+			
+			// Assign the first available vehicle to the user
 			if (vehicles[i].status == "Available" && !picked) {
 				user.vehicleID = vehicles[i].id;
+				
+				// Update the vehicle status to prevent it from being selected by another user
 				vehicles[i].status = "Not Available";
 				picked = true;
+			
+			// Count the remaining available units of the same car model
 			} else if (vehicles[i].status == "Available") {
 				carAvailable++;
 			}
+		
+		// Stop searching once the selected car model has been passed
 		} else if (picked) {
 			break;
 		}
 	}
 	
+	// If no other units of the selected car model are available,
+	// update the overall car model status to "Not Available"
 	if (carAvailable == 0) {
 		cars[user.carID - 1].status = "Not Available";
 	}
 	
+	// Save the updated vehicle and car inventory information
 	saveCars();
 	saveVehicles();
 	
+	// Clear the console and redisplay the main program title
 	clear();
 	displayMainTitle();
 	
+	// Display the selected vehicle's information
 	cout << endl << "============================================================";
 	cout << endl << "                    VEHICLE DETAILS";
 	cout << endl << "============================================================" << endl;
 	
+	// Retrieve and display the selected vehicle's details
 	cout << "\n  Plate Number : " << vehicles[user.vehicleID - 1].plateNumber;
 	cout << "\n  Model        : " << cars[user.carID - 1].name;
 	cout << "\n  Hatchback    : " << cars[user.carID - 1].category;
@@ -1374,96 +1426,175 @@ int main () {
 	cout << "\n  Fuel Type    : " << cars[user.carID - 1].fuel;
 	cout << "\n  Passengers   : " << cars[user.carID - 1].passenger;
 	cout << "\n  Luggage      : " << cars[user.carID - 1].luggage << endl;
-
+	
+	// Display the rental type heading
 	cout << endl << "============================================================";
+	
 	if (rentalType == 1)
 		cout << endl << "                     HOURLY RENTAL";
 	else 
 		cout << endl << "                      DAILY RENTAL";
 	cout << endl << "============================================================" << endl << endl;
 	
+	// Reset input validation status and temporary input variables
 	invalidInput = false;
 	resetTemp(temp);
 	
-	if (rentaltype == 1) {
+	// Handle hourly rental duration selection
+	if (rentalType == 1) {
+		
+		// Display the hourly rental rate and duration limits
 		cout << "  Hourly Rate : RM" << cars[user.carID - 1].hourlyRate << endl << endl;
 		cout << "  Rental Duration" << endl;
 		cout << "  ----------------------------------------------------------" << endl;
 		cout << "  Minimum : 1 Hour" << endl;
 		cout << "  Maximum : 23 Hours" << endl << endl;
 		
+		// Prompt the user to enter the desired rental duration
 		cout << "How many hours would you like to rent?" << endl;
+		
+		// Validate the input until a valid duration is entered
 		do {
+			
+			// Clear the previous input line if the previous input was invalid
 			if (invalidInput)
 				clearPreviousLine();
+			
 			cout << "Enter Duration (1-23): ";
 			getline(cin, temp.strInput);
 			
+			// Check whether the input contains a valid integer
 			if (isInt(temp.strInput)) {
 				temp.intInput = stringToInt(temp.strInput);
 				
+				// Ensure the rental duration is within the permitted range
 				if (temp.intInput >= 1 && temp.intInput <= 23) {
 					invalidInput = false;
 				} else {
 					invalidInput = true;
 				}
+				
 			} else {
 				invalidInput = true;
 			}
+			
 		} while (invalidInput);
 		
+		// Store the validated rental duration in the user's record
 		user.hourDuration = temp.intInput;
+		user.dayDuration = 0;
+		
 	} else {
+		
+		// Display the daily rental rate and duration limits
 		cout << "  Daily Rate : RM" << cars[user.carID - 1].dailyRate << endl << endl;
 		cout << "  Rental Duration" << endl;
 		cout << "  ----------------------------------------------------------" << endl;
 		cout << "  Minimum : 1 Day" << endl;
 		cout << "  Maximum : 30 Days" << endl << endl;
 		
+		// Prompt the user to enter the desired rental duration
 		cout << "How many days would you like to rent?" << endl;
+		
+		// Validate the input until a valid duration is entered
 		do {
+			
+			// Clear the previous input line if the previous input was invalid
 			if (invalidInput)
 				clearPreviousLine();
+			
 			cout << "Enter Duration (1-30): ";
 			getline(cin, temp.strInput);
 			
+			// Check whether the input contains a valid integer
 			if (isInt(temp.strInput)) {
 				temp.intInput = stringToInt(temp.strInput);
 				
+				// Ensure the rental duration is within the permitted range
 				if (temp.intInput >= 1 && temp.intInput <= 30) {
 					invalidInput = false;
 				} else {
 					invalidInput = true;
 				}
+				
 			} else {
 				invalidInput = true;
 			}
+			
 		} while (invalidInput);
 		
+		// Store the validated rental duration in the user's record
 		user.dayDuration = temp.intInput;
+		user.hourDuration = user.dayDuration * 24;
 	}
 	
+	// Reset temporary input variables after completing the duration selection
 	resetTemp(temp);
 	
-	/*
-	cout << fixed << setprecision(2);
-	int list = sizeof(cars) / sizeof(cars[0]);
-	int nameLength = 0, categoryLength = 0;
-	string name, category;
-	for (int i = 0; i < list; i++) {
-		if (cars[i].name.length() > nameLength) {
-			nameLength = cars[i].name.length();
-			name = cars[i].name;
-		}
-		if (cars[i].category.length() > categoryLength) {
-			categoryLength = cars[i].category.length();
-			category = cars[i].category;
-		}
+	if (rentalType == 1) {
+		user.rentalType = "Hourly";
+	} else {
+		user.rentalType = "Daily";
 	}
 	
-	cout << "Maximum Name Length: " << nameLength << " (" << name << ")\n";
-	cout << "Maximum Category Length: " << categoryLength << " (" << category << ")";
-	*/
+	clear();
+	displayMainTitle();
+	
+	cout << "\n============================================================\n";
+	cout << "                     PROMOTION / VOUCHER\n";
+	cout << "============================================================\n\n";
+	
+	cout << "  " BLUE BOLD UNDERLINE "Rental Information\n" RESET;
+	cout << "  ----------------------------------------------------------\n";
+	cout << "  Vehicle          : " << cars[user.carID - 1].name << endl;
+	cout << "  Plate Number     : " << vehicles[user.vehicleID - 1].plateNumber << endl;
+	cout << "  Rental Type      : " << user.rentalType << endl;
+	if (rentalType == 1) {
+		cout << "  Rental Duration  : " << user.hourDuration << " Hours\n";
+		cout << "  Hourly Rate      : RM" << right << setw(7) << cars[user.carID - 1].hourlyRate << endl;
+		user.subtotal = cars[user.carID - 1].hourlyRate * user.hourDuration;
+	} else {
+		cout << "  Rental Duration  : " << user.dayDuration << " Days\n";
+		cout << "  Daily Rate      : RM" << right << setw(7) << cars[user.carID - 1].dailyRate << endl;
+		user.subtotal = cars[user.carID - 1].dailyRate * user.dayDuration;
+	}
+	cout << "  Subtotal         : RM" << right << setw(7) << user.subtotal << endl;
+	cout << "  ----------------------------------------------------------\n\n";
+	
+	cout << "  Do you have a promotion code?\n\n";
+	
+	invalidInput = false;
+	count = 0;
+	
+	do {
+		if (invalidInput && count > 0)
+			clearPreviousLine(2);
+		else if (invalidInput)
+			clearPreviousLine();
+		
+		if (invalidInput)
+			cout << RED "  [!] Invalid or expired promotion code.\n" RESET;
+		
+		cout << "Enter Promotion Code (0 to skip): ";
+		getline(cin, temp.strInput);
+		
+		if (temp.strInput != "0"){
+			temp.strInput = toUppercase(temp.strInput);
+			
+			for (int i = 0; i < 4; i++) {
+				if (temp.strInput == promotions[i].code) {
+					if (promotions[i].minSpending <= user.subtotal &&
+						promotions[i].minRentalDays <= user.dayDuration &&
+						promotions[i].status == "Available") {
+							invalidInput = true;
+						}
+				}
+			}
+		} else {
+			invalidInput = false;
+		}
+	} while (invalidInput)
+
 	return 0;
 }
 
@@ -1814,7 +1945,7 @@ IC extractICNumber (string ic) {
 		return data;
 	}
 	
-	// Validate that all characters in the IC number are numeric digits (0–9)
+	// Validate that all characters in the IC number are numeric digits (0â€“9)
 	for (int i = 0; i < ic.length(); i++) {
 		
 		// Reject the IC number if any character is not a digit
@@ -2718,7 +2849,7 @@ void loadCars() {
 			getline(ss, fuel, '|') &&
 			getline(ss, dailyRate, '|') &&
 			getline(ss, hourlyRate, '|') &&
-			getline(ss, status, '|')) {
+			getline(ss, status)) {
 				
 				// Convert and assign the extracted information to the car array
 				cars[i].id = stringToInt(id);
@@ -2796,7 +2927,7 @@ void loadVehicles() {
 		if (getline(ss, id, '|') &&
 			getline(ss, carId, '|') &&
 			getline(ss, plateNumber, '|') &&
-			getline(ss, status, '|')) {
+			getline(ss, status)) {
 				
 				// Convert and assign the extracted information to the vehicle array
 				vehicles[i].id = stringToInt(id);
@@ -2810,5 +2941,96 @@ void loadVehicles() {
 	}
 	
 	// Close the vehicle information file after loading is completed
+	file.close();
+}
+
+// Function to save all promotion records from
+// the promotions array into the promotions.txt file
+void savePromotions() {
+	ofstream file("data/promotions.txt");
+	
+	// Check whether the file can be opened for writing
+	if (!file.is_open()) {
+		cout << "Unable to save promotion information";
+		return;
+	}
+	
+	// Set discount rates and minimum spending amounts to display two decimal places
+	file << fixed << setprecision(2);
+	
+	// Write all 4 promotion records into the file
+	for (int i = 0; i < 4; i++) {
+		
+		// Save each promotion's information using the '|' delimiter
+		file << promotions[i].id << "|"
+			 << promotions[i].code << "|"
+			 << promotions[i].description << "|"
+			 << promotions[i].discountRate << "|"
+			 << promotions[i].minSpending << "|"
+			 << promotions[i].minRentalDays << "|"
+			 << promotions[i].maxDiscount << "|"
+			 << promotions[i].status << endl;
+	}
+	
+	// Close the file after saving all promotion records
+	file.close();
+}
+
+// Function to load promotion records from
+// the promotions.txt file into the promotions array
+void loadPromotions() {
+	ifstream file ("data/promotions.txt");
+	
+	// Check whether the file exists and can be opened
+	if (!file.is_open()) {
+		savePromotions();
+		return;
+	}
+	
+	string line;
+	int i = 0;
+	
+	// Read the file line by line until all 4 promotion records have been loaded
+	while(getline(file, line) && i < 100) {
+		
+		// Create a stringstream to separate the promotion information
+		stringstream ss(line);
+		
+		// Declare temporary strings to store the promotion information
+		string id;
+		string code;
+		string description;
+		string discountRate;
+		string minSpending;
+		string minRentalDays;
+		string maxDiscount;
+		string status;
+		
+		// Extract each field from the line using the '|' delimiter
+		if (getline(ss, id, '|') &&
+			getline(ss, code, '|') &&
+			getline(ss, description, '|') &&
+			getline(ss, discountRate, '|') &&
+			getline(ss, minSpending, '|') &&
+			getline(ss, minRentalDays, '|') &&
+			getline(ss, maxDiscount, '|') &&
+			getline(ss, status)) {
+				
+				// Convert and assign the extracted information to the promotions array
+				promotions[i].id = stringToInt(id);
+				promotions[i].code = code;
+				promotions[i].description = description;
+				promotions[i].discountRate = stringToDouble(discountRate);
+				promotions[i].minSpending = stringToDouble(minSpending);
+				promotions[i].minRentalDays = stringToInt(minRentalDays);
+				promotions[i].maxDiscount = stringToInt(maxDiscount);
+				promotions[i].status = status;
+				
+				// Move to the next promotion record
+				i++;
+			}
+	}
+	
+	// Close the promotion information file after loading is completed
 	file.close();
 }
