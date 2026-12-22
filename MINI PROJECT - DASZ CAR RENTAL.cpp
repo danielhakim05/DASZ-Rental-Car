@@ -46,6 +46,7 @@ Important Component
 #include <string>
 #include <iomanip>
 #include <cmath>
+#include <ctime>
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
@@ -116,7 +117,7 @@ struct Promotion {
 	int id;
 	string code;
 	string description;
-	double discountRate;
+	int discountRate;
 	double minSpending;
 	int minRentalDays;
 	int maxDiscount;
@@ -144,6 +145,7 @@ struct User {
 	string rentalType;
 	int carID;
 	int vehicleID;
+	int promotionID;
 	int hourDuration;
 	int dayDuration;
 	double subtotal;
@@ -200,6 +202,7 @@ void findMinMax (string category, string licenseClass, string &status,
 				 double &minDailyRate, double &maxDailyRate); // Find minimum and maximum vehicle specifications and rental rates
 
 void resetTemp (TEMP &temp);				// Reset all members of the TEMP structure
+string getDate();							// Function to retrieve the current system date in DD Month YYYY format
 void sort (int (&filterId)[35], bool ascending, int rentalType); // Sort filtered vehicle IDs by hourly or daily rental rate in
 																 // ascending or descending order
 
@@ -1555,7 +1558,7 @@ int main () {
 		user.subtotal = cars[user.carID - 1].hourlyRate * user.hourDuration;
 	} else {
 		cout << "  Rental Duration  : " << user.dayDuration << " Days\n";
-		cout << "  Daily Rate      : RM" << right << setw(7) << cars[user.carID - 1].dailyRate << endl;
+		cout << "  Daily Rate       : RM" << right << setw(7) << cars[user.carID - 1].dailyRate << endl;
 		user.subtotal = cars[user.carID - 1].dailyRate * user.dayDuration;
 	}
 	cout << "  Subtotal         : RM" << right << setw(7) << user.subtotal << endl;
@@ -1563,6 +1566,7 @@ int main () {
 	
 	cout << "  Do you have a promotion code?\n\n";
 	
+	bool found = false;
 	invalidInput = false;
 	count = 0;
 	
@@ -1577,7 +1581,7 @@ int main () {
 		
 		cout << "Enter Promotion Code (0 to skip): ";
 		getline(cin, temp.strInput);
-		
+				
 		if (temp.strInput != "0"){
 			temp.strInput = toUppercase(temp.strInput);
 			
@@ -1586,15 +1590,134 @@ int main () {
 					if (promotions[i].minSpending <= user.subtotal &&
 						promotions[i].minRentalDays <= user.dayDuration &&
 						promotions[i].status == "Available") {
-							invalidInput = true;
-						}
+							temp.intInput = promotions[i].id;
+							invalidInput = false;
+							found = true;
+							break;
+					} else {
+						invalidInput = true;
+					}
 				}
 			}
+			
+			if (!found)
+				invalidInput = true;
+			
 		} else {
 			invalidInput = false;
 		}
-	} while (invalidInput)
-
+		count++;
+	} while (invalidInput);
+	
+	if (temp.strInput != "0") {
+		user.promotionID = temp.intInput;
+		user.totalDiscount = user.subtotal * static_cast<double>(promotions[user.promotionID - 1].discountRate / 100.00);
+		if (promotions[user.promotionID - 1].maxDiscount != 0) {
+			if (user.totalDiscount > promotions[user.promotionID - 1].maxDiscount)
+				user.totalDiscount = promotions[user.promotionID - 1].maxDiscount;
+		}
+	} else
+		user.totalDiscount = 0.00;
+		
+	if (promotions[user.promotionID - 1].code != "DASZSTUDENT" && temp.strInput != "0") {
+		promotions[user.promotionID - 1].status = "Not Available";
+		savePromotions();
+	}
+	
+	user.totalPrice = user.subtotal - user.totalDiscount;
+	
+	clear();
+	displayMainTitle();
+	
+	if (temp.strInput != "0") {
+		cout << "\n============================================================\n";
+		cout << "                     PROMOTION APPLIED\n";
+		cout << "============================================================\n\n";
+		
+		cout << "  Promotion Code  : " << promotions[user.promotionID - 1].code << endl;
+		cout << "  Description     : " << promotions[user.promotionID - 1].description << endl;
+		cout << "  Discount Rate   : " << promotions[user.promotionID - 1].discountRate << "%\n\n";
+		
+		cout << "  Rental Subtotal :  RM" << right << setw(7) << user.subtotal << endl;
+		cout << "  Discount        : -RM" << right << setw(7) << user.totalDiscount << endl << endl;
+		
+		cout << "  ----------------------------------------------------------\n";
+		cout << "  Subtotal        : RM" << right << setw(7) << user.subtotal << endl;
+		cout << "  Total Discount  : RM" << right << setw(7) << user.totalDiscount << endl;
+		cout << "  Final Price     : RM" << right << setw(7) << user.totalPrice << endl << endl;
+	} else {
+		cout << "\n============================================================\n";
+		cout << "                    RENTAL PRICE SUMMARY\n";
+		cout << "============================================================\n\n";
+		
+		cout << "  Promotion       : None\n";
+		cout << "  Discount        : RM0.00\n\n";
+		
+		cout << "  ----------------------------------------------------------\n";
+		cout << "  Rental Subtotal : RM" << right << setw(7) << user.subtotal << endl;
+		cout << "  Total Discount  : RM   0.00\n\n";
+		
+		cout << "  ----------------------------------------------------------\n";
+		cout << "  Final Price     : RM" << right << setw(7) << user.totalPrice << endl << endl;
+	}
+	cout << "============================================================\n";
+	pause();
+	
+	clear();
+	displayMainTitle();
+	cout << "\t\t                                RENTAL INVOICE\n";
+	cout << "\t\t==============================================================================\n\n";
+	
+	cout << "\t\t  Invoice Date  : " << getDate() << endl << endl;
+	
+	cout << "\t\t  CUSTOMER INFORMATION\n";
+	cout << "\t\t  --------------------------------------------------------------------------\n";
+	cout << "\t\t  Customer Name : " << user.fullName << endl;
+	cout << "\t\t  IC Number     : " << user.ic.icNumber << endl;
+	cout << "\t\t  Phone Number  : " << user.phoneNumber << endl << endl;
+	
+	cout << "\t\t  VEHICLE INFORMATION\n";
+	cout << "\t\t  --------------------------------------------------------------------------\n";
+	cout << "\t\t  Vehicle       : " << cars[user.carID - 1].name<< endl;
+	cout << "\t\t  Plate Number  : " << vehicles[user.vehicleID - 1].plateNumber << endl;
+	cout << "\t\t  Category      : " << cars[user.carID - 1].category << endl;
+	cout << "\t\t  Transmission  : " << cars[user.carID - 1].transmission << endl << endl;
+	
+	cout << "\t\t  RENTAL INFORMATION\n";
+	cout << "\t\t  --------------------------------------------------------------------------\n";
+	cout << "\t\t  Rental Type   : " << user.rentalType << endl;
+	cout << "\t\t  Duration      : ";
+	if (rentalType == 1) {
+		cout << user.hourDuration << " Hours\n";
+		cout << "\t\t  Hourly Rate   : RM" << cars[user.carID - 1].hourlyRate << endl << endl;
+	} else {
+		cout << user.dayDuration << " Days\n";
+		cout << "\t\t  Daily Rate    : RM" << cars[user.carID - 1].dailyRate << endl << endl;
+	}
+	
+	cout << "\t\t  PRICE BREAKDOWN\n";
+	cout << "\t\t  --------------------------------------------------------------------------\n";
+	cout << "\t\t  Rental Charges                                                 RM" << right << setw(9) << user.subtotal << endl;
+	
+	if (user.totalDiscount != 0) {
+		stringstream promotionDetails;
+		promotionDetails << "Promotion (" << promotions[user.promotionID - 1].code
+						 << " - " << promotions[user.promotionID - 1].discountRate
+						 << "%)";
+		cout << "\t\t  " << left << setw(62) << promotionDetails.str() << "-RM" << right << setw(9) << user.totalDiscount << endl;
+	} else {
+		cout << "\t\t  Promotion                                                     -RM     0.00\n";
+	}
+	cout << "\t\t  --------------------------------------------------------------------------\n";
+	cout << "\t\t  TOTAL AMOUNT DUE                                               RM" << right << setw(9) << user.totalPrice << endl << endl;
+	
+	cout << "\t\t==============================================================================\n";
+	cout << "\t\t                           STATUS: PENDING PAYMENT\n";
+	cout << "\t\t==============================================================================\n\n";
+	
+	cout << "\t\t                   Thank you foe choosing DASZ Rental Car!\n";
+	cout << "\t\t==============================================================================\n";
+	
 	return 0;
 }
 
@@ -2443,6 +2566,32 @@ void resetTemp (TEMP &temp) {
 	temp.strInput = "";			// Reset string input to empty
 	temp.intInput = 0;			// Reset integer input to 0
 	temp.doubleInput = 0.0;		// Reset double input to 0.0
+}
+
+// Function to retrieve the current system date in DD Month YYYY format
+string getDate() {
+	// Get the current system time
+	time_t now = time(0);
+	
+	// Convert the system time into local date and time
+	tm *localTime = localtime(&now);
+	
+	// Declare a character array to store the full month name
+	char month[20];
+	
+	// Convert the numerical month into its full name (e.g. January, February)
+	strftime(month, sizeof(month), "%B", localTime);
+	
+	// Create a stringstream to format the date
+	stringstream date;
+	
+	// Combine the day, month name and full year into the desired date format
+	date << localTime->tm_mday << " "
+		 << month << " "
+		 << localTime->tm_year + 1900;
+	
+	// Return the formatted date as a string
+	return date.str();
 }
 
 // Function to sort the filtered car model IDs based on their rental rates.
